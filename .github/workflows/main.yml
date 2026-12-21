@@ -1,0 +1,129 @@
+name: Build macOS DMG V3.2.7 (Cython Native C Core -> Releases)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch_label: AppleSilicon_M1-M4
+          - os: macos-15-intel
+            arch_label: Intel_x64
+
+    runs-on: ${{ matrix.os }}
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "12.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install --only-binary=cryptography "cryptography==43.0.3"
+          pip install "cython==3.0.12" pyinstaller flask "pywebview==5.4" \
+            pyobjc-core pyobjc-framework-Cocoa pyobjc-framework-WebKit pyobjc-framework-Quartz \
+            requests urllib3 certifi gdown httplib2 \
+            google-api-python-client google-auth-oauthlib google-auth-httplib2 \
+            playwright pillow "cryptography==43.0.3"
+          python - << 'EOF'
+          import cryptography.hazmat.bindings._rust as _r, subprocess
+          out = subprocess.check_output(["otool", "-L", _r.__file__], text=True)
+          print(out)
+          if "libssl" in out or "libcrypto" in out:
+              raise RuntimeError("cryptography van lien ket dong voi libssl/libcrypto!")
+          print("VERIFY_STATIC_OPENSSL_OK")
+          EOF
+
+      - name: Convert app.ico to app.icns if missing
+        run: |
+          python - << 'EOF'
+          import os, subprocess
+          if not os.path.exists("app.icns") and os.path.exists("app.ico"):
+              from PIL import Image
+              img = Image.open("app.ico").convert("RGBA")
+              iconset = "app.iconset"
+              os.makedirs(iconset, exist_ok=True)
+              for sz in (16, 32, 64, 128, 256, 512):
+                  img.resize((sz, sz), Image.LANCZOS).save(f"{iconset}/icon_{sz}x{sz}.png")
+                  img.resize((sz * 2, sz * 2), Image.LANCZOS).save(f"{iconset}/icon_{sz}x{sz}@2x.png")
+              subprocess.run(["iconutil", "-c", "icns", iconset, "-o", "app.icns"], check=True)
+          EOF
+
+      - name: Compile 5 core modules to Cython .so
+        run: python build_cython.py
+
+      - name: Pre-bundle Cython Smoke Test
+        run: PYTHONFAULTHANDLER=1 python -X faulthandler app.py --self-test
+
+      - name: Package .app with PyInstaller
+        run: pyinstaller --clean --noconfirm build_macos.spec
+
+      - name: Verify zero core .py leaks inside .app
+        run: |
+          for m in studio_core.py gdrive_ops.py engine_core.py license_api.py rf_shield.py; do
+            if find "dist/ROOT FILM - Auto Drive Studio.app" -name "$m" | grep -q .; then
+              echo "LEAK FOUND: $m"
+              exit 1
+            fi
+          done
+          echo "VERIFY_NO_PY_LEAK_OK"
+
+      - name: Sign binaries inside-out (ad-hoc)
+        run: |
+          APP="dist/ROOT FILM - Auto Drive Studio.app"
+          find "$APP" -type f \( -name "*.so" -o -name "*.dylib" \) -exec codesign --force --sign - {} \;
+          codesign --force --sign - "$APP/Contents/MacOS/ROOT FILM - Auto Drive Studio"
+          codesign --force --sign - "$APP"
+          codesign --verify --verbose=2 "$APP"
+
+      - name: Smoke Test built .app
+        run: |
+          set -o pipefail
+          PYTHONFAULTHANDLER=1 "dist/ROOT FILM - Auto Drive Studio.app/Contents/MacOS/ROOT FILM - Auto Drive Studio" --self-test 2>&1 | tee /tmp/smoke_test.log
+          grep -q "SELF_TEST_CYTHON_OK" /tmp/smoke_test.log
+          grep -q "VER=3.2.7" /tmp/smoke_test.log
+
+      - name: Package DMG
+        run: |
+          DMG_NAME="ROOT_FILM_Auto_Drive_Studio_V3.2.7_macOS_${{ matrix.arch_label }}.dmg"
+          mkdir -p dmg_stage
+          cp -R "dist/ROOT FILM - Auto Drive Studio.app" dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create -volname "ROOT FILM - Auto Drive Studio V3.2.7" \
+            -srcfolder dmg_stage -ov -format UDZO "$DMG_NAME"
+          ls -lh "$DMG_NAME"
+
+      - name: Upload DMG to GitHub Release (0MB Artifact Quota)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DMG_NAME="ROOT_FILM_Auto_Drive_Studio_V3.2.7_macOS_${{ matrix.arch_label }}.dmg"
+          TAG="build-v3.2.7"
+          for i in 1 2 3 4 5; do
+            if ! gh release view "$TAG" >/dev/null 2>&1; then
+              gh release create "$TAG" --prerelease --title "Build macOS V3.2.7" --notes "Cython native .so DMGs (Forced Update Modal + HWID Copy)" || true
+              sleep 3
+            fi
+            if gh release upload "$TAG" "$DMG_NAME" --clobber; then
+              echo "UPLOAD_RELEASE_OK: $DMG_NAME"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
