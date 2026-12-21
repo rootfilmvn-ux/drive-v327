@@ -1,0 +1,3708 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROOT FILM - Auto Drive Studio V3.2.7</title>
+  <style>
+    :root {
+      --bg-app: #0c0e12;
+      --bg-panel: #13161d;
+      --bg-surface: #181c25;
+      --bg-hover: #1f2430;
+      --border: #252b37;
+      --border-strong: #323a4a;
+      --text-main: #e5e7eb;
+      --text-muted: #8b94a5;
+      --accent: #e07a16;
+      --accent-hover: #f08822;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      margin: 0;
+      padding: 8px 12px 10px 12px;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      height: 100vh;
+      max-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      box-sizing: border-box;
+    }
+    /* TOP HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--accent);
+      color: #0b0d10;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      padding: 5px 12px;
+      border-radius: 4px;
+    }
+    .ver-tag {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-top {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-top:hover { background: var(--bg-hover); border-color: #4b5563; }
+    .btn-top.ok { border-color: rgba(16,185,129,0.45); color: #34d399; background: rgba(16,185,129,0.08); }
+    .btn-top.warn { border-color: rgba(245,158,11,0.45); color: #fbbf24; }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      gap: 0px;
+      flex: 1;
+      min-height: 0;
+    }
+    .panel { min-width: 0; }
+    #sidebarModesPanel {
+      min-width: 150px;
+    }
+    .rf-splitter {
+      width: 8px;
+      flex: 0 0 8px;
+      cursor: col-resize;
+      position: relative;
+      z-index: 20;
+    }
+    .rf-splitter::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 3px;
+      width: 2px;
+      border-radius: 2px;
+      background: #252b37;
+      transition: all 0.15s;
+    }
+    .rf-splitter:hover::after, .rf-splitter.dragging::after {
+      background: #e07a16;
+      width: 3px;
+      left: 2.5px;
+    }
+    .rf-pub-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #101319;
+    }
+    .rf-pub-input-row input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 6px 9px;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+    .rf-pub-input-row input:focus { border-color: #f59e0b; }
+    .rf-pub-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .rf-pub-url {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #93c5fd;
+    }
+    .rf-pub-del {
+      background: rgba(239,68,68,0.14);
+      color: #f87171;
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 4px;
+      padding: 1px 7px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .rf-pub-del:hover { background: #ef4444; color: #fff; }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #151922;
+    }
+    .panel-title {
+      font-weight: 700;
+      font-size: 11.5px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #f59e0b;
+    }
+    .panel-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: Consolas, monospace;
+    }
+    /* SIDEBAR MODES */
+    .mode-list {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .mode-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+    .mode-btn:hover { background: var(--bg-hover); }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #0b0d10;
+      font-weight: 700;
+    }
+    .mode-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .mode-btn.active .mode-num { background: rgba(0,0,0,0.22); color: #0b0d10; }
+    .sidebar-foot {
+      margin: auto 8px 8px 8px;
+      padding: 10px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* EXPLORER TOOLBAR & LIST */
+    .toolbar {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .tb-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tb-btn:hover { background: var(--bg-hover); }
+    .tb-btn.gold { border-color: rgba(245,158,11,0.45); color: #fbbf24; }
+    .tb-btn.green { border-color: rgba(16,185,129,0.45); color: #34d399; }
+
+    .paste-box {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .paste-box textarea {
+      width: 100%;
+      height: 34px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: var(--text-main);
+      padding: 6px 8px;
+      font-size: 12px;
+      resize: none;
+      outline: none;
+    }
+    .paste-box textarea:focus { border-color: var(--blue); }
+
+    .file-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 6px;
+    }
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .file-row:hover { background: var(--bg-hover); }
+    .file-row.selected { background: rgba(59,130,246,0.1); border-color: rgba(59,130,246,0.3); }
+    .file-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .file-left input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
+    .file-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12.5px;
+    }
+    .file-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .link-bar {
+      padding: 6px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #101319;
+    }
+    .link-bar input {
+      flex: 1;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: #93c5fd;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .panel-foot {
+      padding: 6px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: #11141b;
+    }
+    .btn-sel-all {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    .btn-sel-all:hover { border-color: var(--blue); color: var(--text-main); }
+
+    /* CENTER ACTION BAR (Nút chính dài ở giữa + Tạm dừng + Dừng + Tắt máy sát lề phải) */
+    .control-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 44px;
+      flex-shrink: 0;
+    }
+    #btnRunStudio {
+      min-width: 440px;
+      width: 46%;
+      max-width: 640px;
+      height: 42px;
+      background: var(--accent);
+      hover: var(--accent-hover);
+      border: none;
+      border-radius: 6px;
+      color: #0b0d10;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    #btnRunStudio:hover { background: var(--accent-hover); }
+    #btnPauseStudio {
+      display: none;
+      height: 42px;
+      padding: 0 18px;
+      background: var(--bg-surface);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      align-items: center;
+      gap: 6px;
+    }
+    #btnStopStudio {
+      display: none;
+      height: 42px;
+      padding: 0 18px;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.5);
+      color: #f87171;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      align-items: center;
+      gap: 6px;
+    }
+    .shutdown-box {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    /* TELEMETRY & LOGS */
+    .telemetry {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-metrics { display: flex; gap: 18px; color: var(--text-muted); }
+    .stats-metrics b { color: #60a5fa; }
+    .prog-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-app);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #e07a16, #10b981);
+      transition: width 0.25s ease;
+    }
+    .bottom-split {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+    .sub-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 20px;
+      width: 540px;
+      max-width: 94vw;
+      max-height: 86vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .inp {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 5px;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* V3.2.7 SORT & QUICK SEARCH BAR + ERROR REPORT BUTTON */
+    .sort-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #101319;
+      flex-shrink: 0;
+    }
+    .sf-search {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+      user-select: text;
+    }
+    .sf-search:focus { border-color: var(--accent); }
+    .sf-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 7px;
+      font-size: 11.5px;
+      outline: none;
+      cursor: pointer;
+      max-width: 155px;
+    }
+    .sf-select:focus { border-color: var(--accent); }
+    .btn-top.err {
+      border-color: rgba(239,68,68,0.65);
+      color: #fca5a5;
+      background: rgba(239,68,68,0.16);
+    }
+    .err-card {
+      background: var(--bg-app);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+    .err-card pre {
+      margin: 6px 0 0 0;
+      padding: 8px;
+      background: #090b0f;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      color: #9ca3af;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 150px;
+      overflow-y: auto;
+      user-select: text;
+    }
+
+  
+    /* RF_SCROLLBAR_FIX_START */
+    #queueTableBox, #logConsoleBox {
+      box-sizing: border-box !important;
+      height: 132px !important;
+      max-height: 132px !important;
+      min-height: 110px !important;
+      overflow-y: scroll !important;
+      overflow-x: hidden !important;
+      padding-right: 8px !important;
+      scrollbar-width: thin;
+      scrollbar-color: #64748b #0d1118;
+    }
+    #queueTableBox::-webkit-scrollbar,
+    #logConsoleBox::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+      display: block !important;
+    }
+    #queueTableBox::-webkit-scrollbar-track,
+    #logConsoleBox::-webkit-scrollbar-track {
+      background: #0d1118;
+      border-radius: 6px;
+      border-left: 1px solid #1f2937;
+    }
+    #queueTableBox::-webkit-scrollbar-thumb,
+    #logConsoleBox::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border-radius: 6px;
+      border: 2px solid #0d1118;
+      min-height: 28px;
+    }
+    #queueTableBox::-webkit-scrollbar-thumb:hover,
+    #logConsoleBox::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+    /* RF_SCROLLBAR_FIX_END */
+
+  
+    /* RF_V322_STATS_CSS_START */
+    #pctText, #itemsCountText, #gbText, #speedText, #etaText, #elapsedText {
+      font-variant-numeric: tabular-nums !important;
+      letter-spacing: 0.2px;
+    }
+    .rf-stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .rf-thread-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      margin-left: 4px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      font-variant-numeric: tabular-nums;
+    }
+    .rf-speed-sel {
+      background: #141924;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .rf-speed-sel:hover { border-color: #f59e0b; background: #1a2130; }
+    #progBar {
+      height: 7px !important;
+      border-radius: 999px !important;
+      transition: width 0.35s ease !important;
+    }
+    #progBar.rf-active {
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.45);
+    }
+    /* RF_V322_STATS_CSS_END */
+
+    /* RF_LAYOUT_EXPAND_START */
+    .workspace {
+      min-height: 200px !important;
+      flex: 1 1 auto !important;
+    }
+    .rf-bottom-row-expanded {
+      height: 285px !important;
+      min-height: 210px !important;
+      max-height: 68vh !important;
+      flex-shrink: 0 !important;
+      align-items: stretch !important;
+    }
+    .rf-bottom-row-expanded > * {
+      min-height: 0 !important;
+    }
+    .rf-bottom-row-expanded .telemetry,
+    .telemetry.rf-tele-expanded {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 10px 14px 12px !important;
+      gap: 7px !important;
+      overflow: hidden !important;
+    }
+    .telemetry .stats-row,
+    .telemetry .prog-track {
+      flex: 0 0 auto !important;
+    }
+    .telemetry .bottom-split {
+      display: grid !important;
+      grid-template-columns: 1.5fr 1fr !important;
+      grid-template-rows: minmax(0, 1fr) !important;
+      align-items: stretch !important;
+      flex: 1 1 0% !important;
+      height: auto !important;
+      min-height: 120px !important;
+      max-height: none !important;
+      overflow: hidden !important;
+    }
+    .telemetry .bottom-split > *,
+    .telemetry .sub-box {
+      height: 100% !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      box-sizing: border-box !important;
+      overflow-y: auto !important;
+      padding: 8px 12px !important;
+    }
+    .telemetry .sub-box > div {
+      max-height: none !important;
+    }
+    #rfTeleResizer {
+      height: 10px;
+      width: 100%;
+      cursor: row-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+      margin: 0;
+    }
+    #rfTeleResizer::after {
+      content: "";
+      width: 76px;
+      height: 3px;
+      border-radius: 999px;
+      background: #334155;
+      transition: background 0.15s, width 0.15s;
+    }
+    #rfTeleResizer:hover::after, #rfTeleResizer.dragging::after {
+      background: #f59e0b;
+      width: 120px;
+    }
+    /* RF_LAYOUT_EXPAND_END */
+
+
+    /* RF_REPORT_CSS_START */
+    #rfReportPageView {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1 1 auto;
+      min-height: calc(100vh - 66px);
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 20px 14px;
+      background: #0b0f17;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    }
+    .rf-rp-card {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      background: #121722;
+      border: 1px solid #222b3d;
+      border-radius: 14px;
+      padding: 22px 26px 20px;
+      box-sizing: border-box;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .rf-rp-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+    .rf-rp-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .rf-rp-jobname { font-size: 20px; font-weight: 800; color: #ffffff; margin: 0; max-width: 440px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rf-rp-sub { font-size: 12.5px; color: #8b9bb4; margin-top: 5px; }
+    .rf-rp-stepper { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: #cbd5e1; }
+    .rf-step-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .rf-step-dot { width: 18px; height: 18px; border-radius: 50%; background: #4ade80; color: #091318; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; }
+    .rf-step-line { width: 22px; height: 1px; background: #2b3648; display: inline-block; }
+    .rf-rp-banner { display: flex; align-items: center; gap: 16px; background: #161d2b; border: 1px solid #243045; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+    .rf-rp-banner.has-err { background: rgba(239, 68, 68, 0.08); border-color: rgba(248, 113, 113, 0.38); }
+    .rf-rp-check-box { width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.38); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0; }
+    .rf-rp-check-box.warn { background: rgba(239, 68, 68, 0.15); border-color: rgba(248, 113, 113, 0.5); color: #f87171; }
+    .rf-rp-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .rf-rp-kpi { background: #151c29; border: 1px solid #232e42; border-radius: 12px; padding: 14px 18px; }
+    .rf-rp-kpi-lbl { font-size: 12.5px; color: #94a3b8; margin-bottom: 8px; }
+    .rf-rp-kpi-val { font-size: 23px; font-weight: 800; color: #ffffff; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    .rf-rp-kpi-sub { font-size: 12px; color: #7c8da6; }
+    .rf-rp-sec-lbl { font-size: 11.5px; font-weight: 700; letter-spacing: 0.6px; color: #8b9bb4; text-transform: uppercase; margin-bottom: 8px; }
+    .rf-rp-linkbox { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; background: #0d121b; border: 1px solid #222d40; border-radius: 10px; padding: 11px 16px; margin-bottom: 12px; }
+    .rf-rp-linktxt { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #e2e8f0; font-family: Consolas, Menlo, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 78%; }
+    .rf-rp-infobox { display: flex; align-items: center; gap: 10px; background: #0e1420; border: 1px solid #1e2a3d; border-radius: 10px; padding: 10px 16px; font-size: 12.5px; color: #94a3b8; margin-bottom: 16px; }
+    .rf-rp-failbox { display: none; background: rgba(127, 29, 29, 0.16); border: 1px solid rgba(248, 113, 113, 0.4); border-radius: 10px; margin-bottom: 18px; overflow: hidden; }
+    .rf-rp-failhead { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(239, 68, 68, 0.12); border-bottom: 1px solid rgba(248, 113, 113, 0.25); }
+    .rf-rp-faillist { max-height: 175px; overflow-y: auto; }
+    .rf-rp-failrow { display: grid; grid-template-columns: 36px minmax(180px, 1.2fr) 90px minmax(200px, 1.5fr); gap: 10px; align-items: center; padding: 7px 14px; border-bottom: 1px solid rgba(248, 113, 113, 0.12); font-size: 12.5px; }
+    .rf-rp-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+    .rf-rp-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid #2b374d; background: #1b2434; color: #e2e8f0; transition: all 0.15s ease; }
+    .rf-rp-btn:hover { background: #243045; border-color: #475569; }
+    .rf-rp-btn.sm { padding: 6px 12px; font-size: 12px; }
+    .rf-rp-btn.orange { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0b0f17; border-color: #f59e0b; padding: 9px 22px; }
+    .rf-rp-btn.retry { background: linear-gradient(135deg, #ef4444, #d97706); color: #ffffff; border-color: #f87171; padding: 9px 20px; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
+    .rf-rp-btn.retry:hover { filter: brightness(1.1); }
+    .rf-rp-footer { width: 100%; max-width: 1280px; margin: 14px auto 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #101520; border: 1px solid #1f293b; border-radius: 10px; padding: 10px 16px; box-sizing: border-box; }
+    .rf-rp-prog-track { height: 7px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 6px; }
+    .rf-rp-prog-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #34d399); }
+    .rf-rp-prog-fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    #rfReportDetailModal { position: fixed; inset: 0; z-index: 100000; background: rgba(7, 10, 16, 0.86); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .rf-detail-box { width: 100%; max-width: 1040px; background: #121722; border: 1px solid #2b374d; border-radius: 12px; overflow: hidden; }
+    .rf-detail-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .rf-detail-table th { position: sticky; top: 0; background: #161e2e; color: #94a3b8; text-align: left; padding: 9px 12px; border-bottom: 1px solid #243045; }
+    .rf-detail-table td { padding: 7px 12px; border-bottom: 1px solid rgba(148,163,184,0.08); }
+    #btnOpenLastReport { display: none; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #34d399; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    #btnRetryFailedTop { display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #fca5a5; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-left: 6px; }
+    #btnRetryFailedTop:hover { background: rgba(239, 68, 68, 0.35); color: #fff; }
+    
+    .rf-rp-btn.share {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #052e16;
+      border-color: #34d399;
+      font-weight: 800;
+    }
+    .rf-rp-btn.share:hover { filter: brightness(1.08); }
+    .rf-rp-btn.share.done {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    #rfPromptModalBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100050;
+      background: rgba(7, 10, 16, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .rf-prompt-card {
+      width: 100%;
+      max-width: 430px;
+      background: #141a26;
+      border: 1px solid #2b374d;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+    }
+    .rf-prompt-title { font-size: 15px; font-weight: 800; color: #f8fafc; margin-bottom: 12px; }
+    .rf-prompt-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0b0f17;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #ffffff;
+      font-size: 13.5px;
+      padding: 10px 12px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .rf-prompt-input:focus { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.2); }
+    .rf-prompt-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    #rfToastBanner {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100090;
+      background: #0f172a;
+      border: 1px solid #34d399;
+      color: #ecfdf5;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+    }
+    #rfToastBanner.show { opacity: 1; transform: translateY(0); }
+    /* RF_REPORT_CSS_END */
+
+  
+    .rf-hwid-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .rf-hwid-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #141a26;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .rf-hwid-copy-btn.inline {
+      width: 22px;
+      height: 22px;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+    .rf-hwid-copy-btn:hover {
+      border-color: #f59e0b;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .rf-hwid-copy-btn.copied {
+      border-color: #34d399;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.16);
+    }
+    #updateModal.rf-force-update {
+      z-index: 100200 !important;
+      background: rgba(5, 8, 14, 0.88) !important;
+      backdrop-filter: blur(5px);
+    }
+    #updateModal.rf-force-update .modal-card {
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+    }
+
+</style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ROOT FILM • AUTO DRIVE STUDIO</div>
+      <span class="ver-tag">V3.2.7 PRO</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn-top ok" id="btnLicenseTop" onclick="openModal('licenseModal')">🔑 Kiểm tra bản quyền...</button>
+      <button class="btn-top" id="btnDriveAuthTop" onclick="openModal('driveAuthModal')">☁️ Kết nối Google Drive</button>
+      <button class="btn-top warn" onclick="openModal('guideModal')">📖 Hướng dẫn</button>
+      <button class="btn-top" onclick="openModal('aboutModal')">ℹ️ Giới thiệu</button>
+      <button class="btn-top" id="btnAppUpdateTop" onclick="openModal('updateModal'); checkAppUpdate(true);">🔄 Cập nhật</button>
+      <button class="btn-top" id="btnErrorReportTop" onclick="openErrorReportModal()">🐞 Log lỗi</button>
+      <button class="btn-top" onclick="openModal('settingsModal'); refreshCacheInfo();">⚙️ Cài đặt</button>
+    </div>
+  </div>
+
+  <!-- 3-COLUMN WORKSPACE -->
+  <div class="workspace">
+    <!-- LEFT MODES -->
+    <div class="panel" id="sidebarModesPanel">
+      <div class="panel-head"><span class="panel-title">CÔNG CỤ XỬ LÝ</span></div>
+      <div class="mode-list" id="modeList">
+        <button class="mode-btn active" data-mode="raw_upload" data-label="🚀 TẢI LÊN" onclick="selectMode(this)"><span class="mode-num">1</span> Tải lên</button>
+        <button class="mode-btn" data-mode="rar_upload" data-label="🗜️ TỰ ĐỘNG NÉN RAR + TẢI LÊN" onclick="selectMode(this)"><span class="mode-num">2</span> Tự động nén RAR + Tải lên</button>
+        <button class="mode-btn" data-mode="split_rar" data-label="✂️ CHIA NHỎ RAR + TẢI LÊN" onclick="selectMode(this)"><span class="mode-num">3</span> Chia nhỏ RAR + Tải lên</button>
+        <button class="mode-btn" data-mode="raw_download" data-label="📥 TẢI VỀ" onclick="selectMode(this)"><span class="mode-num">4</span> Tải về</button>
+        <button class="mode-btn" data-mode="dl_extract" data-label="📦 TẢI VỀ + TỰ GIẢI NÉN" onclick="selectMode(this)"><span class="mode-num">5</span> Tải về + Tự giải nén</button>
+        <button class="mode-btn" data-mode="dl_nas" data-label="🖥️ TẢI + GIẢI NÉN + ĐẨY NAS" onclick="selectMode(this)"><span class="mode-num">6</span> Tải + Giải nén + Đẩy NAS</button>
+        <button class="mode-btn" data-mode="drive_copy" data-label="🔄 SAO CHÉP DRIVE → DRIVE" onclick="selectMode(this)"><span class="mode-num">7</span> Sao chép Drive → Drive</button>
+      </div>
+      </div>
+
+    <div class="rf-splitter" id="splitter0" title="Kéo trái / phải để chỉnh độ rộng cột Công cụ"></div>
+    <!-- LOCAL COMPUTER PANEL -->
+    <div class="panel" id="paneLocalCol">
+      <div class="panel-head">
+        <span class="panel-title">💻 MÁY TÍNH</span>
+        <span class="panel-sub" id="localPathText">...</span>
+      </div>
+      <div class="toolbar">
+        <button class="tb-btn" onclick="goLocalUp()">← Quay lại</button>
+        <button class="tb-btn" onclick="loadLocalDir(currentLocalPath)">🔄 Làm mới</button>
+        <button class="tb-btn gold" onclick="chooseLocalDir()">📂 Chọn thư mục</button>
+        <button class="tb-btn" onclick="createLocalFolder()">+ Tạo thư mục</button>
+      </div>
+      <div class="sort-filter-bar">
+        <input type="text" id="localSearchInput" class="sf-search" placeholder="🔍 Tìm tên file / thư mục..." oninput="filterLocalRows()" />
+        <select id="localSortSelect" class="sf-select" onchange="onLocalSortChange(this.value)">
+          <option value="name_asc">Tên A → Z</option>
+          <option value="name_desc">Tên Z → A</option>
+          <option value="created_desc">Ngày tạo mới nhất</option>
+          <option value="created_asc">Ngày tạo cũ nhất</option>
+          <option value="modified_desc">Ngày sửa mới nhất</option>
+          <option value="size_desc">Dung lượng lớn nhất</option>
+          <option value="size_asc">Dung lượng nhỏ nhất</option>
+        </select>
+      </div>
+      <div class="file-list" id="localFileList"></div>
+      <div class="panel-foot">
+        <span id="localCountInfo">0 mục</span>
+        <div>
+          <button type="button" class="btn-sel-all" id="btnSelAllLocal" onclick="toggleAllLocal(this)">☑ Chọn tất cả</button>
+          <span id="localSelInfo" style="color:#f59e0b;">0 đã chọn</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rf-splitter" id="splitter1" title="Kéo trái / phải để chỉnh độ rộng"></div>
+    <!-- GOOGLE DRIVE PANEL -->
+    <div class="panel" id="paneDriveCol">
+      <div class="panel-head">
+        <span class="panel-title">▲ GOOGLE DRIVE</span>
+        <span class="panel-sub" id="drivePathText">My Drive (root)</span>
+      </div>
+      <div class="toolbar">
+        <button class="tb-btn" onclick="goDriveUp()">← Quay lại</button>
+        <button class="tb-btn" onclick="loadDriveDir(currentDriveId, currentDriveName)">🔄 Tải lại</button>
+        <button class="tb-btn gold" onclick="loadDriveDir('root', 'My Drive (root)')">🏠 My Drive</button>
+        <button class="tb-btn" onclick="createDriveFolder()">+ Tạo thư mục</button>
+        <button class="tb-btn green" onclick="shareDriveItem()">🔓 Mở quyền &amp; Lấy link</button>
+      </div>
+      <div class="paste-box" style="display:none;">
+        <textarea id="pastedDriveLinks" placeholder="Dán 1 hoặc nhiều link Google Drive vào đây (để tải về hoặc sao chép Drive → Drive)..."></textarea>
+      </div>
+      <div class="sort-filter-bar">
+        <input type="text" id="driveSearchInput" class="sf-search" placeholder="🔍 Tìm tên trên Drive..." oninput="filterDriveRows()" />
+        <select id="driveSortSelect" class="sf-select" onchange="onDriveSortChange(this.value)">
+          <option value="name_asc">Tên A → Z</option>
+          <option value="name_desc">Tên Z → A</option>
+          <option value="created_desc">Ngày tạo mới nhất</option>
+          <option value="created_asc">Ngày tạo cũ nhất</option>
+          <option value="modified_desc">Ngày sửa mới nhất</option>
+          <option value="size_desc">Dung lượng lớn nhất</option>
+          <option value="size_asc">Dung lượng nhỏ nhất</option>
+        </select>
+      </div>
+      <div class="file-list" id="driveFileList"></div>
+      <div class="link-bar">
+        <span style="color:#60a5fa; font-weight:600; white-space:nowrap;">📋 Link gửi khách:</span>
+        <input type="text" id="sharedLinkOut" readonly placeholder="Chọn 1 mục bên trên rồi bấm 'Mở quyền & Lấy link'..." />
+        <button class="tb-btn gold" onclick="copyShareLink()">Copy</button>
+      </div>
+      <div class="panel-foot">
+        <span id="driveCountInfo">0 mục</span>
+        <div>
+          <button type="button" class="btn-sel-all" id="btnSelAllDrive" onclick="toggleAllDrive(this)">☑ Chọn tất cả</button>
+          <span id="driveSelInfo" style="color:#60a5fa;">0 đã chọn</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rf-splitter" id="splitter2" title="Kéo trái / phải để chỉnh độ rộng"></div>
+
+    <!-- PUBLIC LINKS PANEL -->
+    <div class="panel" id="panePublicCol">
+      <div class="panel-head">
+        <span class="panel-title" style="color:#38bdf8;">🔗 LINK CÔNG CỘNG</span>
+        <span class="panel-sub">Tải về / Copy Drive</span>
+      </div>
+      <div class="toolbar" style="justify-content:space-between;">
+        <span style="font-size:11.5px; color:var(--text-muted);">Tự tách từng link khi dán</span>
+        <button type="button" class="tb-btn" style="color:#f87171;" onclick="clearAllPublicLinks()">🗑 Xóa tất cả link</button>
+      </div>
+      <div class="rf-pub-input-row">
+        <input type="text" id="publicLinkInput" placeholder="Dán 1 hoặc nhiều link Google Drive vào đây..." />
+        <button type="button" class="tb-btn gold" onclick="addPublicLinkFromInput()">+ Thêm Link</button>
+      </div>
+      <div class="file-list" id="publicLinkListBox"></div>
+      <div class="panel-foot">
+        <span id="publicLinkCountInfo">0 link</span>
+        <span style="font-size:11px; color:var(--text-muted);">Kéo viền cột để chỉnh cỡ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL INLINE OPTIONS (Công cụ 3 & Công cụ 6) -->
+  <div id="inlineToolOptionsBar" style="display:none; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:6px; padding:8px 14px; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; flex-shrink:0;">
+    <div id="optSplitRarGroup" style="display:none; align-items:center; gap:8px;">
+      <span style="color:#fbbf24; font-weight:700; font-size:12.5px;">✂️ Dung lượng chia nhỏ mỗi file .RAR (MB):</span>
+      <input type="number" id="inlineRarSplitMb" value="500" min="10" style="width:110px; background:var(--bg-app); border:1px solid #f59e0b; color:#fff; padding:5px 9px; border-radius:4px; font-weight:700; user-select:text;" />
+      <span style="color:var(--text-muted); font-size:11.5px;">(VD: 500 = 500MB/part, 2048 = 2GB/part)</span>
+    </div>
+    <div id="optNasGroup" style="display:none; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span style="color:#38bdf8; font-weight:700; font-size:12.5px;">🖥️ Link NAS File Request:</span>
+      <input type="text" id="inlineNasLink" placeholder="https://nas.rootfilmvietnam.com/sharing/..." style="width:290px; background:var(--bg-app); border:1px solid var(--border-strong); color:#fff; padding:5px 9px; border-radius:4px; font-size:12px; user-select:text;" />
+      <span style="color:#cbd5e1; font-size:12px;">Mật khẩu NAS:</span>
+      <input type="password" id="inlineNasPass" placeholder="(Nếu có)" style="width:130px; background:var(--bg-app); border:1px solid var(--border-strong); color:#fff; padding:5px 9px; border-radius:4px; font-size:12px; user-select:text;" />
+      <label style="display:inline-flex; align-items:center; gap:5px; font-size:12px; color:#cbd5e1; cursor:pointer;">
+        <input type="checkbox" id="inlineNasKeep" checked /> Giữ file trên máy
+      </label>
+    </div>
+  </div>
+
+  <!-- CONTROL BAR -->
+  <div class="control-bar">
+    <button id="btnRunStudio" onclick="startStudioJob()">🚀 TẢI LÊN</button>
+    <button id="btnPauseStudio" onclick="togglePauseJob()">⏸ TẠM DỪNG</button>
+    <button id="btnStopStudio" onclick="stopStudioJob()">■ DỪNG HẲN</button>
+    <label class="shutdown-box">
+      <input type="checkbox" id="chkAutoShutdown" />
+      <span>⏻ Tự động tắt máy khi hoàn tất</span>
+    </label>
+  </div>
+
+  <!-- TELEMETRY & LOGS -->
+  <div id="bottomTelemetryRow" style="display:grid; grid-template-columns:235px minmax(0, 1fr); gap:10px; height:160px; flex-shrink:0;">
+    <div class="panel" style="padding:8px 10px; justify-content:center; background:var(--bg-panel);">
+      <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:5px; padding:10px; font-size:12px; color:var(--text-muted); line-height:1.6;">
+        <div>Mã máy (HWID):</div>
+        <div class="rf-hwid-row"><div id="hwidFootText" style="color:#f59e0b; font-family:Consolas,monospace; font-weight:700; word-break:break-all; user-select:text; -webkit-user-select:text; cursor:text; flex:1; min-width:0;">Đang tải...</div><button type="button" id="btnCopyHwidFoot" class="rf-hwid-copy-btn" onclick="rfCopyHwid('hwidFootText', this)" title="Copy mã máy (HWID)" aria-label="Copy HWID"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div>
+        <div style="margin-top:4px;">Hỗ trợ Zalo: <b style="color:#60a5fa;">0908.959.222</b></div>
+      </div>
+    </div>
+    <div class="telemetry" style="height:100%;">
+    <div class="stats-row">
+      <div class="stats-metrics">
+        <span>Tiến độ: <b id="pctText">0%</b></span>
+        <span>Hoàn tất: <b id="itemsCountText">0 / 0</b></span>
+        <span>Dung lượng: <b id="gbText">0.00 GB</b></span>
+        <span>⚡ Tốc độ: <b id="speedText">0.00 MB/s</b><span id="threadsBadge" class="rf-thread-badge" style="display:none;"></span></span>
+        <span>⏱️ Thời gian dự kiến (Tổng): <b id="etaText" style="color:#f59e0b;">--</b> <span class="rf-stat-chip" id="elapsedChip" style="margin-left:6px;color:#94a3b8;">⏳ <span id="lblElapsedText">Đã chạy</span>: <b id="elapsedText" style="color:#e2e8f0;">0s</b></span> <select id="speedProfileQuick" class="rf-speed-sel" style="margin-left:4px;" onchange="setSpeedMode(this.value)" title="Chế độ tăng tốc đa luồng"><option value="turbo">⚡ Siêu tốc (8 luồng)</option><option value="balanced">⚖️ Cân bằng (4 luồng)</option><option value="safe">🛡️ Ổn định (2 luồng)</option></select><button type="button" id="btnOpenLastReport" onclick="openLastJobReport()" title="Mở lại trang báo cáo gần nhất">📊 Báo cáo</button><button type="button" id="btnRetryFailedTop" onclick="retryFailedFilesNow()" title="Tải bù ngay các tệp bị lỗi">🔄 Tải bù lỗi</button></span>
+      </div>
+      <span id="statusMsgText" style="color:#34d399; font-weight:600;">Sẵn sàng tác vụ...</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progBar"></div></div>
+    <div class="bottom-split">
+      <div class="sub-box" id="queueTableBox" style="color:var(--text-muted);">Danh sách hàng đợi chi tiết sẽ hiển thị tại đây khi chạy tác vụ.</div>
+      <div class="sub-box" id="logConsoleBox" style="font-family:Consolas,monospace; font-size:11.5px; color:#9ca3af;">💡 Nhấp đúp (Double-click) vào thư mục để mở nhanh → Tích chọn file/folder → Bấm thực thi.</div>
+    </div>
+  </div>
+
+  </div>
+
+      <!-- MODALS -->
+  <div class="modal-backdrop" id="licenseModal" onclick="if(event.target===this)closeModal('licenseModal')">
+        <div class="modal-card" style="width:750px; max-width:95vw; padding:22px;">
+          <button class="modal-x" onclick="closeModal('licenseModal')">&#10005;</button>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+            <span style="background:#e07a16; color:#0b0d10; font-weight:800; padding:6px 10px; border-radius:6px; font-size:13px;">QR</span>
+            <div>
+              <h3 style="margin:0; color:#f3f4f6; font-size:16px;">Mua key ROOT FILM Auto Drive Studio</h3>
+              <div style="font-size:12px; color:#9ca3af;">Thanh to&#225;n QR xong, h&#7879; th&#7889;ng t&#7921; &#273;&#7897;ng k&#237;ch ho&#7841;t theo m&#227; m&#225;y <b id="modalHwidText" style="color:#f59e0b; user-select:text; -webkit-user-select:text; cursor:text;">...</b><button type="button" id="btnCopyHwidModal" class="rf-hwid-copy-btn inline" onclick="rfCopyHwid('modalHwidText', this)" title="Copy mã máy (HWID)" aria-label="Copy HWID"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.25fr 1fr; gap:14px; align-items:start;">
+            <div>
+              <div style="font-size:11px; font-weight:700; color:#9ca3af; letter-spacing:0.5px; margin-bottom:6px;">CH&#7884;N G&#211;I B&#7842;N QUY&#7872;N</div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
+                <div id="planCard7d" class="tb-btn" style="flex-direction:column; padding:10px; align-items:flex-start; border-radius:7px;" onclick="selectPlan('7d','G&#243;i 7 ng&#224;y','20.000&#273;')">
+                  <b style="font-size:13px;">7 ng&#224;y</b>
+                  <span style="font-size:11px; color:#9ca3af;">D&#249;ng th&#7917; full</span>
+                  <b style="color:#f59e0b; font-size:14px; margin-top:4px;">20.000&#273;</b>
+                </div>
+                <div id="planCard1y" class="tb-btn" style="flex-direction:column; padding:10px; align-items:flex-start; border-radius:7px; border-color:#f59e0b; background:rgba(245,158,11,0.08);" onclick="selectPlan('1y','G&#243;i 1 n&#259;m','199.000&#273;')">
+                  <b style="font-size:13px;">G&#243;i 1 n&#259;m</b>
+                  <span style="font-size:11px; color:#9ca3af;">365 ng&#224;y</span>
+                  <b style="color:#f59e0b; font-size:14px; margin-top:4px;">199.000&#273;</b>
+                </div>
+                <div id="planCard2y" class="tb-btn" style="flex-direction:column; padding:10px; align-items:flex-start; border-radius:7px;" onclick="selectPlan('2y','G&#243;i 2 n&#259;m','349.000&#273;')">
+                  <b style="font-size:13px;">G&#243;i 2 n&#259;m</b>
+                  <span style="font-size:11px; color:#9ca3af;">730 ng&#224;y</span>
+                  <b style="color:#f59e0b; font-size:14px; margin-top:4px;">349.000&#273;</b>
+                </div>
+              </div>
+
+              <label style="font-size:12px; color:#d1d5db;">Email nh&#7853;n key v&#224; bi&#234;n nh&#7853;n *</label>
+              <input class="inp" id="buyEmail" placeholder="nhapemail@gmail.com" style="margin-bottom:10px;" />
+
+              <label style="font-size:12px; color:#d1d5db;">M&#227; gi&#7843;m gi&#225; (n&#7871;u c&#243;)</label>
+              <input class="inp" id="buyCoupon" placeholder="VD: ROOTFILM100" />
+            </div>
+
+            <div style="background:#0f1218; border:1px solid #252b37; border-radius:8px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; min-height:240px;">
+              <div>
+                <div style="font-size:11px; font-weight:700; color:#9ca3af; letter-spacing:0.5px; margin-bottom:10px;">&#272;&#416;N H&#192;NG</div>
+                <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px;">
+                  <span style="color:#9ca3af;">G&#243;i &#273;&#227; ch&#7885;n:</span>
+                  <b id="sumPlanLabel" style="color:#f3f4f6;">G&#243;i 1 n&#259;m</b>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; padding-bottom:10px; border-bottom:1px solid #1f2430;">
+                  <span style="color:#9ca3af;">C&#7847;n thanh to&#225;n:</span>
+                  <b id="sumAmountLabel" style="color:#f59e0b; font-size:15px;">199.000&#273;</b>
+                </div>
+
+                <div id="qrOrderBox" style="display:none; margin-top:10px; text-align:center;">
+                  <div style="font-size:11.5px; color:#34d399; margin-bottom:6px;">M&#227; &#273;&#417;n: <b id="qrOrderCodeTxt" style="color:#f59e0b;"></b> &#8212; &#272;ang ch&#7901; chuy&#7875;n kho&#7843;n...</div>
+                  <img id="qrOrderImg" style="width:175px; height:175px; border-radius:6px; background:#fff; padding:4px;" />
+                </div>
+              </div>
+
+              <div style="margin-top:12px; text-align:center;">
+                <button type="button" onclick="createQrOrder()" style="width:100%; height:40px; background:#e07a16; border:none; border-radius:6px; color:#0b0d10; font-weight:800; font-size:13px; cursor:pointer;">Thanh to&#225;n b&#7857;ng QR</button>
+                <div style="font-size:11px; color:#8b94a5; margin-top:6px;">X&#225;c nh&#7853;n t&#7921; &#273;&#7897;ng qua ng&#226;n h&#224;ng MB Bank</div>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+          <div style="font-size:12px; color:#60a5fa; font-weight:600; margin-bottom:6px;">&#272;&#227; c&#243; m&#227; Key k&#237;ch ho&#7841;t / kh&#244;i ph&#7909;c sau khi c&#224;i l&#7841;i Win:</div>
+          <div style="display:flex; gap:8px;">
+            <input class="inp" id="manualKeyInput" style="margin:0;" placeholder="RF-XXXX-XXXX-XXXX" />
+            <button type="button" class="btn-top ok" style="padding:0 18px; height:36px;" onclick="activateManualKey()">K&#237;ch ho&#7841;t</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="driveAuthModal" onclick="if(event.target===this)closeModal('driveAuthModal')">
+    <div class="modal-card" style="width:460px; text-align:center;">
+      <button class="modal-x" onclick="closeModal('driveAuthModal')">✕</button>
+      <h3 style="margin:0 0 8px 0; color:#60a5fa;">☁️ KẾT NỐI GOOGLE DRIVE</h3>
+      <div id="driveAuthStatusBox" style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">K&#7871;t n&#7889;i t&#224;i kho&#7843;n Google Drive &#273;&#7875; &#273;&#7891;ng b&#7897;, t&#7843;i l&#234;n, t&#7843;i v&#7873; v&#224; qu&#7843;n l&#253; d&#7919; li&#7879;u tr&#7921;c ti&#7871;p.</div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn-top warn" id="btnDriveLoginAction" onclick="loginGoogleDrive()">🔑 Đăng nhập Google Drive</button>
+        <button class="btn-top" id="btnDriveLogoutAction" onclick="logoutGoogleDrive()">🚪 Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+    <div class="modal-card" style="width:520px;">
+      <button class="modal-x" onclick="closeModal('settingsModal')">✕</button>
+      <h3 style="margin:0 0 14px 0; color:#f59e0b;" id="lblSettingsTitle">⚙️ CÀI ĐẶT HỆ THỐNG</h3>
+
+      <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:6px; padding:12px; margin-bottom:12px;">
+        <div style="font-weight:700; color:#60a5fa; font-size:12.5px; margin-bottom:6px;" id="lblCacheSection">🗂️ QUẢN LÝ BỘ NHỚ ĐỆM (CACHE)</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+          <span id="lblCachePathTitle">Thư mục lưu Cache:</span>
+          <div id="setCacheDirText" style="color:#e5e7eb; font-family:Consolas,monospace; word-break:break-all; margin-top:3px;">...</div>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px;">
+          <span style="font-size:12px; color:#fbbf24;">Dung lượng tạm: <b id="setCacheSizeText">0 MB</b></span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="tb-btn gold" onclick="chooseCacheDir()" id="btnChooseCache">📂 Đổi thư mục Cache</button>
+            <button type="button" class="tb-btn" style="color:#f87171; border-color:rgba(239,68,68,0.4);" onclick="clearStudioCache()" id="btnClearCache">🧹 Xóa Cache</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--bg-app); border:1px solid var(--border); border-radius:6px; padding:12px;">
+        <label style="font-weight:700; color:#34d399; font-size:12.5px; display:block; margin-bottom:6px;" id="lblLangSection">🌐 NGÔN NGỮ HIỂN THỊ (LANGUAGE)</label>
+        <select class="inp" id="setAppLanguage" style="margin-top:0; cursor:pointer;" onchange="applyUiLanguage(this.value)">
+          <option value="vi">Tiếng Việt (Vietnamese)</option>
+          <option value="en">English (Tiếng Anh)</option>
+        </select>
+      </div>
+
+      <div style="margin-top:16px; text-align:right;">
+        <button class="btn-top ok" onclick="saveStudioSettings()" id="btnSaveSettings">💾 Lưu cài đặt</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeModal('guideModal')">
+    <div class="modal-card" style="width:620px;">
+      <button class="modal-x" onclick="closeModal('guideModal')">✕</button>
+      <h3 style="margin:0 0 10px 0; color:#f59e0b;">📖 HƯỚNG DẪN SỬ DỤNG NHANH</h3>
+      <div style="line-height:1.65; color:#d1d5db;">
+        • <b>Mở thư mục nhanh:</b> Nhấp đúp (Double-click) trực tiếp vào dòng thư mục ở khung Máy tính hoặc Google Drive.<br>
+        • <b>Nén RAR nguyên thư mục:</b> Tích chọn thư mục nguồn → chọn chế độ <i>2. Tự động nén RAR + Tải lên</i> → nén ngầm thành 1 file <code>.rar</code> duy nhất kèm % tiến độ.<br>
+        • <b>Tải file siêu nặng 50–300GB:</b> Tự động chia luồng và nối tiếp tại byte đang dừng nếu mạng gián đoạn.<br>
+        • <b>Khôi phục bản quyền khi cài lại Win:</b> Nhập lại <b>Email mua hàng</b> + <b>Mã Key</b> trong mục Bản quyền.
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="aboutModal" onclick="if(event.target===this)closeModal('aboutModal')">
+    <div class="modal-card" style="width:460px; text-align:center;">
+      <button class="modal-x" onclick="closeModal('aboutModal')">✕</button>
+      <h3 style="margin:0 0 6px 0; color:#f59e0b;">ROOT FILM • AUTO DRIVE STUDIO</h3>
+      <div style="color:var(--text-muted); margin-bottom:12px;">Phiên bản thương mại V3.2.7 PRO — ROOT FILM VIETNAM</div>
+      <div style="text-align:left; background:var(--bg-app); padding:12px; border-radius:6px; border:1px solid var(--border); line-height:1.6;">
+        • Giải pháp đóng gói RAR, truyền tải Google Drive API v3 &amp; đồng bộ Synology NAS tốc độ cao.<br>
+        • Hỗ trợ kỹ thuật Zalo: <b>0908.959.222</b> | Website: <b>rootfilmvietnam.com</b>
+      </div>
+    </div>
+  </div>
+
+  <script>
+let currentMode = "raw_upload";
+let currentLocalPath = "";
+let currentDriveId = "root";
+let currentDriveName = "My Drive (root)";
+let driveStack = [];
+let selectedPlan = "1y";
+let qrPollTimer = null;
+let isPaused = false;
+
+const SVG_FOLDER = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" style="flex-shrink:0;"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>';
+const SVG_FILE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#9ca3af" style="flex-shrink:0;"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>';
+
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "flex";
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = "none";
+}
+
+function selectMode(btn) {
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  currentMode = btn.getAttribute("data-mode");
+  document.getElementById("btnRunStudio").innerText = btn.getAttribute("data-label");
+
+  // Tự động xóa sạch toàn bộ dấu tích chọn ở Máy tính & Google Drive khi chuyển công cụ
+  document.querySelectorAll("#localFileList input[type='checkbox'], #driveFileList input[type='checkbox']").forEach(cb => {
+    cb.checked = false;
+  });
+  const btnLoc = document.getElementById("btnSelAllLocal");
+  if (btnLoc) btnLoc.innerHTML = "&#9745; Chọn tất cả";
+  const btnDrv = document.getElementById("btnSelAllDrive");
+  if (btnDrv) btnDrv.innerHTML = "&#9745; Chọn tất cả";
+  if (typeof updateLocalSel === "function") updateLocalSel();
+  if (typeof updateDriveSel === "function") updateDriveSel();
+
+  const bar = document.getElementById("inlineToolOptionsBar");
+  const grpSplit = document.getElementById("optSplitRarGroup");
+  const grpNas = document.getElementById("optNasGroup");
+  if (bar && grpSplit && grpNas) {
+    if (currentMode === "split_rar") {
+      bar.style.display = "flex";
+      grpSplit.style.display = "flex";
+      grpNas.style.display = "none";
+    } else if (currentMode === "dl_nas") {
+      bar.style.display = "flex";
+      grpSplit.style.display = "none";
+      grpNas.style.display = "flex";
+    } else {
+      bar.style.display = "none";
+      grpSplit.style.display = "none";
+      grpNas.style.display = "none";
+    }
+  }
+}
+
+async function loadLocalDir(pathStr) {
+  try {
+    const res = await fetch("/api/local/list", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: pathStr || "" })
+    });
+    const data = await res.json();
+    if (!data.ok) return alert(data.error || "Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c th\u01b0 m\u1ee5c");
+    currentLocalPath = data.path;
+    document.getElementById("localPathText").innerText = currentLocalPath;
+    window._localItemsCache = data.items || [];
+    const sInp = document.getElementById("localSearchInput");
+    if (sInp) sInp.value = "";
+    renderLocalItems(false);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function goLocalUp() {
+  if (!currentLocalPath) return;
+  const parts = currentLocalPath.replace(/[\\/]+$/, "").split(/[\\/]/);
+  if (parts.length > 1) {
+    parts.pop();
+    let parent = parts.join("\\");
+    if (parent.endsWith(":")) parent += "\\";
+    loadLocalDir(parent);
+  }
+}
+
+async function chooseLocalDir() {
+  const res = await fetch("/api/local/choose_dir", { method: "POST" });
+  const d = await res.json();
+  if (d.ok && d.path) loadLocalDir(d.path);
+}
+
+async function createLocalFolder() {
+  const isEn = (document.getElementById("setAppLanguage")?.value === "en");
+  const name = await window.rfPromptModal(
+    isEn ? "New Local Folder" : "Tạo thư mục mới trên máy tính",
+    isEn ? "Enter folder name..." : "Nhập tên thư mục mới..."
+  );
+  if (!name) return;
+  try {
+    const res = await fetch("/api/local/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parent: currentLocalPath, name: name })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      loadLocalDir(currentLocalPath);
+      if (window.rfShowToast) window.rfShowToast("✔ Đã tạo thư mục: " + name);
+    } else {
+      alert(d.error || "Không thể tạo thư mục!");
+    }
+  } catch (err) {
+    alert("Lỗi tạo thư mục: " + (err.message || err));
+  }
+}
+
+function updateLocalSel() {
+  const all = document.querySelectorAll("#localFileList input[type='checkbox']");
+  let cnt = 0;
+  all.forEach(cb => {
+    cb.closest(".file-row").classList.toggle("selected", cb.checked);
+    if (cb.checked) cnt++;
+  });
+  document.getElementById("localSelInfo").innerText = cnt + " \u0111\u00e3 ch\u1ecdn";
+}
+
+function toggleAllLocal(btn) {
+  const rows = Array.from(document.querySelectorAll("#localFileList .file-row")).filter(r => r.style.display !== "none");
+  const all = rows.map(r => r.querySelector("input[type='checkbox']")).filter(Boolean);
+  if (!all.length) return;
+  const allOn = all.every(c => c.checked);
+  all.forEach(c => c.checked = !allOn);
+  const isEn = (window.currentUiLang === "en");
+  btn.innerHTML = allOn ? (isEn ? "&#9745; Select All" : "&#9745; Ch\u1ecdn t\u1ea5t c\u1ea3") : (isEn ? "&#9744; Unselect" : "&#9744; B\u1ecf ch\u1ecdn");
+  updateLocalSel();
+}
+
+async function loadDriveDir(folderId, folderName, pushHistory) {
+  folderId = folderId || "root";
+  folderName = folderName || "My Drive (root)";
+  if (pushHistory === undefined) pushHistory = true;
+  try {
+    const res = await fetch("/api/drive/list", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ folder_id: folderId })
+    });
+    const data = await res.json();
+    if (!data.ok) return;
+    if (pushHistory && currentDriveId !== folderId) {
+      driveStack.push({ id: currentDriveId, name: currentDriveName });
+    }
+    currentDriveId = folderId;
+    currentDriveName = folderName;
+    document.getElementById("drivePathText").innerText = folderName;
+    window._driveItemsCache = data.items || [];
+    const dInp = document.getElementById("driveSearchInput");
+    if (dInp) dInp.value = "";
+    renderDriveItems(false);
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function goDriveUp() {
+  if (driveStack.length > 0) {
+    const prev = driveStack.pop();
+    loadDriveDir(prev.id, prev.name, false);
+  } else if (currentDriveId !== "root") {
+    loadDriveDir("root", "My Drive (root)", false);
+  }
+}
+
+async function createDriveFolder() {
+  const isEn = (document.getElementById("setAppLanguage")?.value === "en");
+  const name = await window.rfPromptModal(
+    isEn ? "New Google Drive Folder" : "Tạo thư mục mới trên Google Drive",
+    isEn ? "Enter Google Drive folder name..." : "Nhập tên thư mục Google Drive mới..."
+  );
+  if (!name) return;
+  try {
+    const res = await fetch("/api/drive/mkdir", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ parent_id: currentDriveId, name: name })
+    });
+    const d = await res.json();
+    if (d.ok) {
+      loadDriveDir(currentDriveId, currentDriveName, false);
+      if (window.rfShowToast) window.rfShowToast("✔ Đã tạo thư mục Drive: " + name);
+    } else {
+      alert(d.error || "Không thể tạo thư mục trên Google Drive!");
+    }
+  } catch (err) {
+    alert("Lỗi tạo thư mục Drive: " + (err.message || err));
+  }
+}
+
+async function shareDriveItem() {
+  const checked = Array.from(document.querySelectorAll("#driveFileList input[type='checkbox']:checked"));
+  if (checked.length !== 1) return alert("H\u00e3y t\u00edch ch\u1ecdn \u0111\u00fang 1 t\u1ec7p ho\u1eb7c th\u01b0 m\u1ee5c b\u00ean Google Drive!");
+  const res = await fetch("/api/drive/share", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ file_id: checked[0].value })
+  });
+  const d = await res.json();
+  if (d.ok) document.getElementById("sharedLinkOut").value = d.link;
+  else alert(d.error);
+}
+
+function copyShareLink() {
+  const inp = document.getElementById("sharedLinkOut");
+  if (!inp.value) return;
+  inp.select();
+  document.execCommand("copy");
+}
+
+function updateDriveSel() {
+  const all = document.querySelectorAll("#driveFileList input[type='checkbox']");
+  let cnt = 0;
+  all.forEach(cb => {
+    cb.closest(".file-row").classList.toggle("selected", cb.checked);
+    if (cb.checked) cnt++;
+  });
+  document.getElementById("driveSelInfo").innerText = cnt + " \u0111\u00e3 ch\u1ecdn";
+}
+
+function toggleAllDrive(btn) {
+  const rows = Array.from(document.querySelectorAll("#driveFileList .file-row")).filter(r => r.style.display !== "none");
+  const all = rows.map(r => r.querySelector("input[type='checkbox']")).filter(Boolean);
+  if (!all.length) return;
+  const allOn = all.every(c => c.checked);
+  all.forEach(c => c.checked = !allOn);
+  const isEn = (window.currentUiLang === "en");
+  btn.innerHTML = allOn ? (isEn ? "&#9745; Select All" : "&#9745; Ch\u1ecdn t\u1ea5t c\u1ea3") : (isEn ? "&#9744; Unselect" : "&#9744; B\u1ecf ch\u1ecdn");
+  updateDriveSel();
+}
+
+async function startStudioJob() {
+  const runBtn = document.getElementById("btnRunStudio");
+  if (window._startingJob || (runBtn && runBtn.disabled)) {
+    const stEl = document.getElementById("statusMsgText");
+    if (stEl) {
+      stEl.innerText = (window.currentUiLang === "en")
+        ? "⚠ A task is already running, please wait!"
+        : "⚠ Bạn vừa bấm chạy 2 lần liên tiếp! Tác vụ trước đang chạy, vui lòng chờ hoàn tất.";
+    }
+    return;
+  }
+  window._startingJob = true;
+  if (runBtn) { runBtn.disabled = true; runBtn.style.opacity = "0.6"; }
+  try {
+    const localPaths = Array.from(document.querySelectorAll("#localFileList input[type='checkbox']:checked")).map(c => c.value);
+    const driveChecked = Array.from(document.querySelectorAll("#driveFileList input[type='checkbox']:checked"));
+    const driveItems = driveChecked.map(c => ({
+      id: c.value,
+      name: c.getAttribute("data-name"),
+      is_folder: c.getAttribute("data-folder") === "1"
+    }));
+
+    let targetDriveId = currentDriveId;
+    const checkedFolders = driveItems.filter(x => x.is_folder);
+    if (checkedFolders.length === 1) targetDriveId = checkedFolders[0].id;
+
+    const payload = {
+      mode: currentMode,
+      local_paths: localPaths,
+      local_dir: currentLocalPath,
+      drive_items: driveItems,
+      target_drive_id: targetDriveId,
+      pasted_links: (window.publicLinksQueue.length ? window.publicLinksQueue.join("\n") : document.getElementById("pastedDriveLinks").value),
+      auto_shutdown: document.getElementById("chkAutoShutdown").checked,
+      split_mb: Number(document.getElementById("inlineRarSplitMb")?.value || 500),
+      nas_link: (document.getElementById("inlineNasLink")?.value || "").trim(),
+      nas_pass: (document.getElementById("inlineNasPass")?.value || "").trim(),
+      nas_keep: Boolean(document.getElementById("inlineNasKeep")?.checked)
+    };
+
+    const res = await fetch("/api/task/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (!d.ok) {
+      if (runBtn) { runBtn.disabled = false; runBtn.style.opacity = "1"; }
+      return alert(d.error || "Kh\u00f4ng th\u1ec3 b\u1eaft \u0111\u1ea7u t\u00e1c v\u1ee5!");
+    }
+    isPaused = false;
+    document.getElementById("btnPauseStudio").style.display = "inline-flex";
+    document.getElementById("btnPauseStudio").innerHTML = "&#9208; T\u1ea0M D\u1eeaNG";
+    document.getElementById("btnStopStudio").style.display = "inline-flex";
+  } catch (err) {
+    if (runBtn) { runBtn.disabled = false; runBtn.style.opacity = "1"; }
+    alert(err.message || err);
+  } finally {
+    window._startingJob = false;
+  }
+}
+
+async function togglePauseJob() {
+  const ep = isPaused ? "/api/task/resume" : "/api/task/pause";
+  const res = await fetch(ep, { method: "POST" });
+  const d = await res.json();
+  if (d.ok) {
+    isPaused = !isPaused;
+    const btn = document.getElementById("btnPauseStudio");
+    btn.innerHTML = isPaused ? "&#9654; TI\u1ebeP T\u1ee4C" : "&#9208; T\u1ea0M D\u1eeaNG";
+    btn.style.borderColor = isPaused ? "#10b981" : "#f59e0b";
+    btn.style.color = isPaused ? "#34d399" : "#fbbf24";
+  }
+}
+
+async function stopStudioJob() {
+  await fetch("/api/task/cancel", { method: "POST" });
+}
+
+function rfFmtBytesUI(bytesVal) {
+  const b = Number(bytesVal || 0);
+  if (b <= 0) return "0.00 GB";
+  const gb = b / (1024 * 1024 * 1024);
+  if (gb >= 1) return gb.toFixed(2) + " GB";
+  const mb = b / (1024 * 1024);
+  if (mb >= 1) return mb.toFixed(1) + " MB";
+  return (b / 1024).toFixed(0) + " KB";
+}
+
+async function pollTaskStatus() {
+  try {
+    const res = await fetch("/api/task/status");
+    const s = await res.json();
+    const running = Boolean(s.running);
+    const pctNum = Number(s.progress || 0);
+    const pctLabel = (pctNum >= 100 || pctNum <= 0) ? (Math.round(pctNum) + "%") : (pctNum.toFixed(1) + "%");
+    document.getElementById("pctText").innerText = pctLabel;
+
+    const pBar = document.getElementById("progBar");
+    if (pBar) {
+      pBar.style.width = Math.min(100, Math.max(0, pctNum)) + "%";
+      if (running) pBar.classList.add("rf-active");
+      else pBar.classList.remove("rf-active");
+    }
+
+    const doneIt = Number(s.done_items || 0);
+    const totIt = Number(s.total_items || 0);
+    document.getElementById("itemsCountText").innerText = doneIt.toLocaleString("en-US") + " / " + totIt.toLocaleString("en-US");
+
+    const totB = Number(s.total_bytes || 0);
+    const doneB = Number(s.done_bytes || 0);
+    const gbEl = document.getElementById("gbText");
+    if (gbEl) {
+      if (totB > 0) {
+        if (doneB > 0 && doneB < totB) {
+          gbEl.innerText = rfFmtBytesUI(doneB) + " / " + rfFmtBytesUI(totB);
+        } else {
+          gbEl.innerText = rfFmtBytesUI(totB);
+        }
+      } else if (doneB > 0) {
+        gbEl.innerText = rfFmtBytesUI(doneB);
+      } else {
+        gbEl.innerText = "0.00 GB";
+      }
+    }
+
+    const spVal = Number(s.speed_mb || 0);
+    document.getElementById("speedText").innerText = spVal.toFixed(2) + " MB/s";
+
+    const thBadge = document.getElementById("threadsBadge");
+    if (thBadge) {
+      const thCnt = Number(s.active_threads || 0);
+      if (running && thCnt > 0) {
+        thBadge.style.display = "inline-flex";
+        thBadge.innerText = thCnt + (window.currentUiLang === "en" ? " threads" : " luồng");
+      } else {
+        thBadge.style.display = "none";
+      }
+    }
+
+    document.getElementById("etaText").innerText = s.eta || "--";
+    const elEl = document.getElementById("elapsedText");
+    if (elEl) elEl.innerText = s.elapsed_str || "0s";
+
+    document.getElementById("statusMsgText").innerText = s.message || (window.currentUiLang === "en" ? "Ready for task..." : "Sẵn sàng tác vụ...");
+    if (typeof highlightCompletionText === "function") highlightCompletionText();
+
+    const errBtn = document.getElementById("btnErrorReportTop");
+    if (errBtn) {
+      const ec = Number(s.error_count || 0);
+      const isEn = (window.currentUiLang === "en");
+      if (ec > 0) {
+        errBtn.className = "btn-top err";
+        errBtn.innerText = (isEn ? "🐞 Error Log (" : "🐞 Log lỗi (") + ec + ")";
+      } else {
+        errBtn.className = "btn-top";
+        errBtn.innerText = isEn ? "🐞 Error Log" : "🐞 Log lỗi";
+      }
+    }
+
+    if (Array.isArray(s.logs) && s.logs.length) {
+      const logBox = document.getElementById("logConsoleBox");
+      const recentLogs = s.logs.slice(-300);
+      const logSig = recentLogs.length + "|" + (recentLogs[recentLogs.length - 1] || "");
+      if (logBox && window._lastLogSig !== logSig) {
+        const wasNearBottom = (logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight) <= 36 || !window._lastLogSig;
+        const prevLogTop = logBox.scrollTop;
+        logBox.innerHTML = recentLogs.map(l => {
+          const safe = (typeof rfEscapeHtml === "function") ? rfEscapeHtml(l) : String(l);
+          if (l.includes("HOÀN TẤT") || l.includes("COMPLETED") || l.includes("🎉")) {
+            return '<div style="background:rgba(16,185,129,0.18);border-left:3px solid #10b981;color:#34d399;font-weight:700;padding:3px 7px;border-radius:3px;margin:3px 0;">' + safe + '</div>';
+          }
+          if (l.includes("LỖI") || l.includes("❌")) {
+            return '<div style="background:rgba(239,68,68,0.16);border-left:3px solid #ef4444;color:#fca5a5;font-weight:600;padding:3px 7px;border-radius:3px;margin:3px 0;">' + safe + '</div>';
+          }
+          return '<div style="padding:1px 0;">' + safe + '</div>';
+        }).join("");
+        window._lastLogSig = logSig;
+        logBox.scrollTop = wasNearBottom ? logBox.scrollHeight : prevLogTop;
+      }
+    }
+
+    if (Array.isArray(s.queue) && s.queue.length) {
+      const qBox = document.getElementById("queueTableBox");
+      const qHtml = s.queue.map(q => {
+        const qn = (typeof rfEscapeHtml === "function") ? rfEscapeHtml(q.name) : String(q.name);
+        return '<div style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #1b202b;padding:3px 0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + qn + '</span><span style="color:#f59e0b;flex-shrink:0;">' + (q.size ? (q.size + ' &bull; ') : '') + q.status + '</span></div>';
+      }).join("");
+      if (qBox && window._lastQueueHtml !== qHtml) {
+        const prevQTop = qBox.scrollTop;
+        qBox.innerHTML = qHtml;
+        qBox.scrollTop = prevQTop;
+        window._lastQueueHtml = qHtml;
+      }
+    }
+
+    const runBtn = document.getElementById("btnRunStudio");
+    if (runBtn && !window._startingJob) {
+      runBtn.disabled = running;
+      runBtn.style.opacity = running ? "0.6" : "1";
+    }
+    document.getElementById("btnPauseStudio").style.display = running ? "inline-flex" : "none";
+    document.getElementById("btnStopStudio").style.display = running ? "inline-flex" : "none";
+  } catch (e) {}
+}
+
+async function checkLicense() {
+  try {
+    const res = await fetch("/api/license/status");
+    const d = await res.json();
+    if (d.hwid) {
+      document.getElementById("hwidFootText").innerText = d.hwid;
+      document.getElementById("modalHwidText").innerText = d.hwid;
+    }
+    const topBtn = document.getElementById("btnLicenseTop");
+    if (d.active) {
+      topBtn.className = "btn-top ok";
+      topBtn.innerHTML = "&#10003; B\u1ea3n quy\u1ec1n: c\u00f2n " + d.remain_days + " ng\u00e0y";
+    } else {
+      topBtn.className = "btn-top warn";
+      topBtn.innerHTML = "&#128274; Ch\u01b0a k\u00edch ho\u1ea1t (Mua Key)";
+    }
+  } catch (e) {}
+}
+
+function selectPlan(id, name, price) {
+  selectedPlan = id;
+  document.getElementById("sumPlanLabel").innerText = name;
+  document.getElementById("sumAmountLabel").innerText = price;
+  ["7d", "1y", "2y"].forEach(k => {
+    const el = document.getElementById("planCard" + k);
+    if (el) {
+      el.style.borderColor = (k === id) ? "#f59e0b" : "var(--border-strong)";
+      el.style.background = (k === id) ? "rgba(245,158,11,0.08)" : "var(--bg-surface)";
+    }
+  });
+}
+
+async function createQrOrder() {
+  const email = document.getElementById("buyEmail").value.trim();
+  const coupon = document.getElementById("buyCoupon").value.trim();
+  if (!email) return alert("Vui l\u00f2ng nh\u1eadp Email nh\u1eadn key!");
+  const res = await fetch("/api/license/create_order", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ plan: selectedPlan, email: email, coupon: coupon })
+  });
+  const d = await res.json();
+  if (!d.ok) return alert(d.error || "L\u1ed7i t\u1ea1o \u0111\u01a1n QR");
+  if (d.amount === 0) {
+    alert("K\u00edch ho\u1ea1t th\u00e0nh c\u00f4ng g\u00f3i 0\u0111!");
+    checkLicense();
+    return closeModal("licenseModal");
+  }
+  document.getElementById("qrOrderBox").style.display = "block";
+  document.getElementById("qrOrderCodeTxt").innerText = d.order_code;
+  document.getElementById("qrOrderImg").src = d.qr_url;
+  if (qrPollTimer) clearInterval(qrPollTimer);
+  qrPollTimer = setInterval(async () => {
+    const r2 = await fetch("/api/license/check_order?order_code=" + d.order_code);
+    const d2 = await r2.json();
+    if (d2.paid) {
+      clearInterval(qrPollTimer);
+      alert("Thanh to\u00e1n th\u00e0nh c\u00f4ng! Key c\u1ee7a b\u1ea1n: " + d2.key);
+      checkLicense();
+      closeModal("licenseModal");
+    }
+  }, 3500);
+}
+
+async function activateManualKey() {
+  const key = document.getElementById("manualKeyInput").value.trim();
+  const email = document.getElementById("buyEmail").value.trim();
+  if (!key) return alert("Vui l\u00f2ng nh\u1eadp m\u00e3 Key!");
+  const res = await fetch("/api/license/activate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key: key, email: email })
+  });
+  const d = await res.json();
+  if (d.ok) {
+    alert(d.message || "K\u00edch ho\u1ea1t th\u00e0nh c\u00f4ng!");
+    checkLicense();
+    closeModal("licenseModal");
+  } else alert(d.error);
+}
+
+async function checkDriveAuth() {
+  try {
+    const res = await fetch("/api/drive/auth_info");
+    const d = await res.json();
+    const top = document.getElementById("btnDriveAuthTop");
+    if (d.logged_in) {
+      top.className = "btn-top ok";
+      top.innerHTML = "&#10003; " + (d.email || "\u0110\u00e3 k\u1ebft n\u1ed1i Drive");
+      document.getElementById("driveAuthStatusBox").innerText = "\u0110ang \u0111\u0103ng nh\u1eadp: " + d.email;
+      loadDriveDir("root", "My Drive (root)", false);
+    } else {
+      top.className = "btn-top";
+      top.innerHTML = "&#9729; K\u1ebft n\u1ed1i Google Drive";
+    }
+  } catch (e) {}
+}
+
+async function loginGoogleDrive() {
+  const res = await fetch("/api/drive/login", { method: "POST" });
+  const d = await res.json();
+  if (d.ok) { checkDriveAuth(); closeModal("driveAuthModal"); }
+  else alert(d.error);
+}
+
+async function logoutGoogleDrive() {
+  await fetch("/api/drive/logout", { method: "POST" });
+  checkDriveAuth();
+}
+
+async function refreshCacheInfo() {
+  try {
+    const r = await fetch("/api/cache/info");
+    const d = await r.json();
+    if (d.ok) {
+      const elDir = document.getElementById("setCacheDirText");
+      const elSz = document.getElementById("setCacheSizeText");
+      if (elDir) elDir.innerText = d.cache_dir;
+      if (elSz) elSz.innerText = d.size_mb + " MB";
+    }
+  } catch (e) {}
+}
+
+async function chooseCacheDir() {
+  try {
+    const r = await fetch("/api/cache/choose_dir", { method: "POST" });
+    const d = await r.json();
+    if (d.ok) refreshCacheInfo();
+  } catch (e) {}
+}
+
+async function clearStudioCache() {
+  try {
+    const r = await fetch("/api/cache/clear", { method: "POST" });
+    const d = await r.json();
+    if (d.ok) {
+      refreshCacheInfo();
+      alert("Đã xóa sạch bộ nhớ đệm (Cache)!");
+    }
+  } catch (e) {}
+}
+
+window.currentUiLang = "vi";
+
+function highlightCompletionText() {
+  const stEl = document.getElementById("statusMsgText");
+  if (!stEl) return;
+  const txt = stEl.innerText || "";
+  if (txt.includes("Hoàn tất") || txt.includes("HOÀN TẤT") || txt.includes("Completed") || txt.includes("COMPLETED") || txt.includes("🎉")) {
+    stEl.style.background = "rgba(16, 185, 129, 0.22)";
+    stEl.style.border = "1px solid #10b981";
+    stEl.style.color = "#34d399";
+    stEl.style.padding = "3px 10px";
+    stEl.style.borderRadius = "5px";
+    stEl.style.fontWeight = "800";
+  } else if (txt.includes("Lỗi") || txt.includes("❌")) {
+    stEl.style.background = "rgba(239, 68, 68, 0.18)";
+    stEl.style.border = "1px solid #ef4444";
+    stEl.style.color = "#f87171";
+    stEl.style.padding = "3px 10px";
+    stEl.style.borderRadius = "5px";
+    stEl.style.fontWeight = "700";
+  } else {
+    stEl.style.background = "transparent";
+    stEl.style.border = "none";
+    stEl.style.color = "#34d399";
+    stEl.style.padding = "0";
+    stEl.style.fontWeight = "600";
+  }
+}
+
+function applyFullAppLanguage(lang) {
+  window.currentUiLang = (lang === "en") ? "en" : "vi";
+  const isEn = (window.currentUiLang === "en");
+
+  // 1. 7 Công cụ xử lý + Nút chạy chính
+  const modeNames = isEn
+    ? ["Upload", "Auto RAR + Upload", "Split RAR + Upload", "Download", "Download + Extract", "Download + Extract + NAS", "Copy Drive → Drive"]
+    : ["Tải lên", "Tự động nén RAR + Tải lên", "Chia nhỏ RAR + Tải lên", "Tải về", "Tải về + Tự giải nén", "Tải + Giải nén + Đẩy NAS", "Sao chép Drive → Drive"];
+  const runLabels = isEn
+    ? ["🚀 UPLOAD", "🗜️ AUTO RAR + UPLOAD", "✂️ SPLIT RAR + UPLOAD", "📥 DOWNLOAD", "📦 DOWNLOAD + EXTRACT", "🖥️ DOWNLOAD + EXTRACT + NAS", "🔄 COPY DRIVE → DRIVE"]
+    : ["🚀 TẢI LÊN", "🗜️ TỰ ĐỘNG NÉN RAR + TẢI LÊN", "✂️ CHIA NHỎ RAR + TẢI LÊN", "📥 TẢI VỀ", "📦 TẢI VỀ + TỰ GIẢI NÉN", "🖥️ TẢI + GIẢI NÉN + ĐẨY NAS", "🔄 SAO CHÉP DRIVE → DRIVE"];
+
+  document.querySelectorAll("#modeList .mode-btn").forEach((btn, idx) => {
+    if (modeNames[idx]) {
+      btn.innerHTML = `<span class="mode-num">${idx + 1}</span> ${modeNames[idx]}`;
+      btn.setAttribute("data-label", runLabels[idx]);
+      if (btn.classList.contains("active")) {
+        document.getElementById("btnRunStudio").innerText = runLabels[idx];
+      }
+    }
+  });
+
+  // 2. Topbar buttons
+  const guideBtn = document.querySelector("button[onclick*=\"guideModal\"]");
+  if (guideBtn) guideBtn.innerText = isEn ? "📖 Guide" : "📖 Hướng dẫn";
+  const aboutBtn = document.querySelector("button[onclick*=\"aboutModal\"]");
+  if (aboutBtn) aboutBtn.innerText = isEn ? "ℹ️ About" : "ℹ️ Giới thiệu";
+  const updBtn = document.getElementById("btnAppUpdateTop");
+      if (updBtn && !updBtn.innerText.includes("V")) updBtn.innerText = isEn ? "🔄 Update" : "🔄 Cập nhật";
+      const setBtn = document.querySelector("button[onclick*=\"settingsModal\"]");
+  if (setBtn) setBtn.innerText = isEn ? "⚙️ Settings" : "⚙️ Cài đặt";
+
+  const licBtn = document.getElementById("btnLicenseTop");
+  if (licBtn) {
+    if (licBtn.innerText.includes("còn") || licBtn.innerText.includes("left")) {
+      const m = licBtn.innerText.match(/(\d+)/);
+      const days = m ? m[1] : "";
+      licBtn.innerHTML = isEn ? `&#10003; License: ${days} days left` : `&#10003; Bản quyền: còn ${days} ngày`;
+    } else if (licBtn.innerText.includes("Chưa") || licBtn.innerText.includes("Not")) {
+      licBtn.innerHTML = isEn ? "&#128274; Not Activated (Buy Key)" : "&#128274; Chưa kích hoạt (Mua Key)";
+    }
+  }
+
+  const authBtn = document.getElementById("btnDriveAuthTop");
+  if (authBtn && !authBtn.innerText.includes("@")) {
+    authBtn.innerHTML = isEn ? "&#9729; Connect Google Drive" : "&#9729; Kết nối Google Drive";
+  }
+
+  // 3. Tiêu đề 4 cột
+  const p0Title = document.querySelector("#sidebarModesPanel .panel-title");
+  if (p0Title) p0Title.innerText = isEn ? "PROCESSING TOOLS" : "CÔNG CỤ XỬ LÝ";
+  const p1Title = document.querySelector("#paneLocalCol .panel-title");
+  if (p1Title) p1Title.innerText = isEn ? "💻 LOCAL COMPUTER" : "💻 MÁY TÍNH";
+  const p2Title = document.querySelector("#paneDriveCol .panel-title");
+  if (p2Title) p2Title.innerText = isEn ? "▲ GOOGLE DRIVE" : "▲ GOOGLE DRIVE";
+  const p3Title = document.querySelector("#panePublicCol .panel-title");
+  if (p3Title) p3Title.innerText = isEn ? "🔗 PUBLIC LINKS" : "🔗 LINK CÔNG CỘNG";
+  const p3Sub = document.querySelector("#panePublicCol .panel-sub");
+  if (p3Sub) p3Sub.innerText = isEn ? "Download / Copy Drive" : "Tải về / Copy Drive";
+
+  // 4. Toolbar buttons trong Máy tính, Google Drive & Link Công Cộng
+  const bLocUp = document.querySelector("#paneLocalCol button[onclick=\"goLocalUp()\"]");
+  if (bLocUp) bLocUp.innerText = isEn ? "← Back" : "← Quay lại";
+  const bLocRef = document.querySelector("#paneLocalCol button[onclick*=\"loadLocalDir\"]");
+  if (bLocRef) bLocRef.innerText = isEn ? "🔄 Refresh" : "🔄 Làm mới";
+  const bLocCh = document.querySelector("#paneLocalCol button[onclick=\"chooseLocalDir()\"]");
+  if (bLocCh) bLocCh.innerText = isEn ? "📂 Choose Folder" : "📂 Chọn thư mục";
+  const bLocMk = document.querySelector("#paneLocalCol button[onclick=\"createLocalFolder()\"]");
+  if (bLocMk) bLocMk.innerText = isEn ? "+ New Folder" : "+ Tạo thư mục";
+
+  const bDrvUp = document.querySelector("#paneDriveCol button[onclick=\"goDriveUp()\"]");
+  if (bDrvUp) bDrvUp.innerText = isEn ? "← Back" : "← Quay lại";
+  const bDrvRef = document.querySelector("#paneDriveCol button[onclick*=\"loadDriveDir(currentDriveId\"]");
+  if (bDrvRef) bDrvRef.innerText = isEn ? "🔄 Refresh" : "🔄 Tải lại";
+  const bDrvMk = document.querySelector("#paneDriveCol button[onclick=\"createDriveFolder()\"]");
+  if (bDrvMk) bDrvMk.innerText = isEn ? "+ New Folder" : "+ Tạo thư mục";
+  const bDrvSh = document.querySelector("#paneDriveCol button[onclick=\"shareDriveItem()\"]");
+  if (bDrvSh) bDrvSh.innerText = isEn ? "🔓 Share & Get Link" : "🔓 Mở quyền & Lấy link";
+
+  const linkBarLbl = document.querySelector("#paneDriveCol .link-bar span");
+  if (linkBarLbl) linkBarLbl.innerText = isEn ? "📋 Client Link:" : "📋 Link gửi khách:";
+  const linkBarInp = document.getElementById("sharedLinkOut");
+  if (linkBarInp) linkBarInp.placeholder = isEn ? "Select 1 item above then click 'Share & Get Link'..." : "Chọn 1 mục bên trên rồi bấm 'Mở quyền & Lấy link'...";
+
+  const pubHint = document.querySelector("#panePublicCol .toolbar span");
+  if (pubHint) pubHint.innerText = isEn ? "Auto-split links on paste" : "Tự tách từng link khi dán";
+  const pubClear = document.querySelector("#panePublicCol button[onclick=\"clearAllPublicLinks()\"]");
+  if (pubClear) pubClear.innerText = isEn ? "🗑 Clear All Links" : "🗑 Xóa tất cả link";
+  const pubInp = document.getElementById("publicLinkInput");
+  if (pubInp) pubInp.placeholder = isEn ? "Paste 1 or multiple Google Drive links here..." : "Dán 1 hoặc nhiều link Google Drive vào đây...";
+  const pubAdd = document.querySelector("#panePublicCol button[onclick=\"addPublicLinkFromInput()\"]");
+  if (pubAdd) pubAdd.innerText = isEn ? "+ Add Link" : "+ Thêm Link";
+  const pubResizeHint = document.querySelector("#panePublicCol .panel-foot span:last-child");
+  if (pubResizeHint) pubResizeHint.innerText = isEn ? "Drag panel edge to resize" : "Kéo viền cột để chỉnh cỡ";
+
+  // 5. Footer counters & Select All buttons
+  const bSelLoc = document.getElementById("btnSelAllLocal");
+  if (bSelLoc) bSelLoc.innerHTML = isEn ? "&#9745; Select All" : "&#9745; Chọn tất cả";
+  const bSelDrv = document.getElementById("btnSelAllDrive");
+  if (bSelDrv) bSelDrv.innerHTML = isEn ? "&#9745; Select All" : "&#9745; Chọn tất cả";
+
+  const locCnt = document.getElementById("localCountInfo");
+  if (locCnt) locCnt.innerText = locCnt.innerText.replace(/mục|items/g, isEn ? "items" : "mục");
+  const drvCnt = document.getElementById("driveCountInfo");
+  if (drvCnt) drvCnt.innerText = drvCnt.innerText.replace(/mục|items/g, isEn ? "items" : "mục");
+  const locSel = document.getElementById("localSelInfo");
+  if (locSel) locSel.innerText = locSel.innerText.replace(/đã chọn|selected/g, isEn ? "selected" : "đã chọn");
+  const drvSel = document.getElementById("driveSelInfo");
+  if (drvSel) drvSel.innerText = drvSel.innerText.replace(/đã chọn|selected/g, isEn ? "selected" : "đã chọn");
+
+  // 6. Control bar & Telemetry labels & HWID box
+  const shutLbl = document.querySelector(".shutdown-box span");
+  if (shutLbl) shutLbl.innerText = isEn ? "⏻ Auto-shutdown when finished" : "⏻ Tự động tắt máy khi hoàn tất";
+
+  const inlineSplitLbl = document.querySelector("#optSplitRarGroup span:first-child");
+  if (inlineSplitLbl) inlineSplitLbl.innerText = isEn ? "✂️ Split size per .RAR volume (MB):" : "✂️ Dung lượng chia nhỏ mỗi file .RAR (MB):";
+  const inlineSplitHint = document.querySelector("#optSplitRarGroup span:last-child");
+  if (inlineSplitHint) inlineSplitHint.innerText = isEn ? "(e.g. 500 = 500MB/part, 2048 = 2GB/part)" : "(VD: 500 = 500MB/part, 2048 = 2GB/part)";
+  const inlineNasLbl = document.querySelector("#optNasGroup span:first-child");
+  if (inlineNasLbl) inlineNasLbl.innerText = isEn ? "🖥️ NAS File Request Link:" : "🖥️ Link NAS File Request:";
+  const inlineNasPassLbl = document.querySelector("#optNasGroup span:nth-of-type(2)");
+  if (inlineNasPassLbl) inlineNasPassLbl.innerText = isEn ? "NAS Password:" : "Mật khẩu NAS:";
+  const inlineNasKeepTxt = document.getElementById("inlineNasKeep")?.parentElement;
+  if (inlineNasKeepTxt && inlineNasKeepTxt.lastChild) {
+    inlineNasKeepTxt.lastChild.textContent = isEn ? " Keep local files" : " Giữ file trên máy";
+  }
+
+  const hwidTitle = (document.querySelector("#hwidFootText")?.closest(".rf-hwid-row") || document.querySelector("#hwidFootText"))?.previousElementSibling;
+  if (hwidTitle) hwidTitle.innerText = isEn ? "Hardware ID (HWID):" : "Mã máy (HWID):";
+  const zaloDiv = (document.querySelector("#hwidFootText")?.closest(".rf-hwid-row") || document.querySelector("#hwidFootText"))?.nextElementSibling;
+  if (zaloDiv) zaloDiv.innerHTML = isEn ? 'Zalo Support: <b style="color:#60a5fa;">0908.959.222</b>' : 'Hỗ trợ Zalo: <b style="color:#60a5fa;">0908.959.222</b>';
+
+  const statSpans = document.querySelectorAll(".stats-metrics > span");
+  if (statSpans.length >= 5) {
+    statSpans[0].childNodes[0].textContent = isEn ? "Progress: " : "Tiến độ: ";
+    statSpans[1].childNodes[0].textContent = isEn ? "Completed: " : "Hoàn tất: ";
+    statSpans[1].style.color = "#34d399";
+    statSpans[1].style.fontWeight = "700";
+    statSpans[2].childNodes[0].textContent = isEn ? "Total Size: " : "Dung lượng: ";
+    statSpans[3].childNodes[0].textContent = isEn ? "⚡ Speed: " : "⚡ Tốc độ: ";
+    statSpans[4].childNodes[0].textContent = isEn ? "⏱️ Est. Time (Total): " : "⏱️ Thời gian dự kiến (Tổng): ";
+  }
+
+  const stMsg = document.getElementById("statusMsgText");
+  if (stMsg && (stMsg.innerText === "Sẵn sàng tác vụ..." || stMsg.innerText === "Ready for task...")) {
+    stMsg.innerText = isEn ? "Ready for task..." : "Sẵn sàng tác vụ...";
+  }
+
+  const qBox = document.getElementById("queueTableBox");
+  if (qBox && (qBox.innerText.includes("Danh sách hàng đợi") || qBox.innerText.includes("Detailed task queue"))) {
+    qBox.innerText = isEn ? "Detailed task queue will appear here when running a job." : "Danh sách hàng đợi chi tiết sẽ hiển thị tại đây khi chạy tác vụ.";
+  }
+  const lBox = document.getElementById("logConsoleBox");
+  if (lBox && (lBox.innerText.includes("Nhấp đúp") || lBox.innerText.includes("Double-click"))) {
+    lBox.innerText = isEn ? "💡 Double-click a folder to open quickly → Check files/folders → Click Execute." : "💡 Nhấp đúp (Double-click) vào thư mục để mở nhanh → Tích chọn file/folder → Bấm thực thi.";
+  }
+
+  // 7. Modal Cài đặt hệ thống
+  const uTitle = document.getElementById("lblUpdateTitle");
+      if (uTitle) uTitle.innerText = isEn ? "🔄 SOFTWARE UPDATE" : "🔄 CẬP NHẬT PHẦN MỀM";
+      const uRechk = document.getElementById("btnRecheckUpdate");
+      if (uRechk) uRechk.innerText = isEn ? "🔍 Check Again" : "🔍 Kiểm tra lại";
+      const sTitle = document.getElementById("lblSettingsTitle");
+  if (sTitle) sTitle.innerText = isEn ? "⚙️ SYSTEM SETTINGS" : "⚙️ CÀI ĐẶT HỆ THỐNG";
+  const sCacheSec = document.getElementById("lblCacheSection");
+  if (sCacheSec) sCacheSec.innerText = isEn ? "🗂️ CACHE STORAGE MANAGEMENT" : "🗂️ QUẢN LÝ BỘ NHỚ ĐỆM (CACHE)";
+  const sCachePath = document.getElementById("lblCachePathTitle");
+  if (sCachePath) sCachePath.innerText = isEn ? "Cache Folder Path:" : "Thư mục lưu Cache:";
+  const sCacheSizeLbl = document.getElementById("setCacheSizeText")?.parentElement;
+  if (sCacheSizeLbl && sCacheSizeLbl.firstChild) {
+    sCacheSizeLbl.firstChild.textContent = isEn ? "Temp Cache Size: " : "Dung lượng tạm: ";
+  }
+  const bChCache = document.getElementById("btnChooseCache");
+  if (bChCache) bChCache.innerText = isEn ? "📂 Change Cache Folder" : "📂 Đổi thư mục Cache";
+  const bClCache = document.getElementById("btnClearCache");
+  if (bClCache) bClCache.innerText = isEn ? "🧹 Clear Cache" : "🧹 Xóa Cache";
+  const sLangSec = document.getElementById("lblLangSection");
+  if (sLangSec) sLangSec.innerText = isEn ? "🌐 DISPLAY LANGUAGE" : "🌐 NGÔN NGỮ HIỂN THỊ (LANGUAGE)";
+  const bSaveSet = document.getElementById("btnSaveSettings");
+  if (bSaveSet) bSaveSet.innerText = isEn ? "💾 Save Settings" : "💾 Lưu cài đặt";
+
+  if (typeof syncV316Language === "function") syncV316Language(isEn);
+  if (typeof renderPublicLinks === "function") renderPublicLinks();
+}
+
+function applyUiLanguage(lang) {
+  applyFullAppLanguage(lang);
+  return;
+  const isEn = (lang === "en");
+  const modeNames = isEn
+    ? ["Upload", "Auto RAR + Upload", "Split RAR + Upload", "Download", "Download + Extract", "Download + Extract + NAS", "Copy Drive → Drive"]
+    : ["Tải lên", "Tự động nén RAR + Tải lên", "Chia nhỏ RAR + Tải lên", "Tải về", "Tải về + Tự giải nén", "Tải + Giải nén + Đẩy NAS", "Sao chép Drive → Drive"];
+  const runLabels = isEn
+    ? ["🚀 UPLOAD", "🗜️ AUTO RAR + UPLOAD", "✂️ SPLIT RAR + UPLOAD", "📥 DOWNLOAD", "📦 DOWNLOAD + EXTRACT", "🖥️ DOWNLOAD + EXTRACT + NAS", "🔄 COPY DRIVE → DRIVE"]
+    : ["🚀 TẢI LÊN", "🗜️ TỰ ĐỘNG NÉN RAR + TẢI LÊN", "✂️ CHIA NHỎ RAR + TẢI LÊN", "📥 TẢI VỀ", "📦 TẢI VỀ + TỰ GIẢI NÉN", "🖥️ TẢI + GIẢI NÉN + ĐẨY NAS", "🔄 SAO CHÉP DRIVE → DRIVE"];
+
+  document.querySelectorAll("#modeList .mode-btn").forEach((btn, idx) => {
+    if (modeNames[idx]) {
+      btn.innerHTML = `<span class="mode-num">${idx + 1}</span> ${modeNames[idx]}`;
+      btn.setAttribute("data-label", runLabels[idx]);
+      if (btn.classList.contains("active")) {
+        document.getElementById("btnRunStudio").innerText = runLabels[idx];
+      }
+    }
+  });
+
+  const mapText = isEn ? {
+    "#sidebarModesPanel .panel-title": "PROCESSING TOOLS",
+    "#paneLocalCol .panel-title": "💻 LOCAL COMPUTER",
+    "#paneDriveCol .panel-title": "▲ GOOGLE DRIVE",
+    "#panePublicCol .panel-title": "🔗 PUBLIC LINKS",
+    "#lblSettingsTitle": "⚙️ SYSTEM SETTINGS",
+    "#lblCacheSection": "🗂️ CACHE STORAGE MANAGEMENT",
+    "#lblCachePathTitle": "Cache Folder Path:",
+    "#btnChooseCache": "📂 Change Cache Folder",
+    "#btnClearCache": "🧹 Clear Cache",
+    "#lblLangSection": "🌐 DISPLAY LANGUAGE",
+    "#btnSaveSettings": "💾 Save Settings"
+  } : {
+    "#sidebarModesPanel .panel-title": "CÔNG CỤ XỬ LÝ",
+    "#paneLocalCol .panel-title": "💻 MÁY TÍNH",
+    "#paneDriveCol .panel-title": "▲ GOOGLE DRIVE",
+    "#panePublicCol .panel-title": "🔗 LINK CÔNG CỘNG",
+    "#lblSettingsTitle": "⚙️ CÀI ĐẶT HỆ THỐNG",
+    "#lblCacheSection": "🗂️ QUẢN LÝ BỘ NHỚ ĐỆM (CACHE)",
+    "#lblCachePathTitle": "Thư mục lưu Cache:",
+    "#btnChooseCache": "📂 Đổi thư mục Cache",
+    "#btnClearCache": "🧹 Xóa Cache",
+    "#lblLangSection": "🌐 NGÔN NGỮ HIỂN THỊ (LANGUAGE)",
+    "#btnSaveSettings": "💾 Lưu cài đặt"
+  };
+  for (const [sel, txt] of Object.entries(mapText)) {
+    const el = document.querySelector(sel);
+    if (el) el.innerText = txt;
+  }
+}
+
+async function saveStudioSettings() {
+  const lang = document.getElementById("setAppLanguage")?.value || "vi";
+  const cfg = {
+    language: lang,
+    rar_split_mb: Number(document.getElementById("inlineRarSplitMb")?.value || 500),
+    nas_share_link: (document.getElementById("inlineNasLink")?.value || "").trim(),
+    nas_password: (document.getElementById("inlineNasPass")?.value || "").trim(),
+    nas_keep_local: Boolean(document.getElementById("inlineNasKeep")?.checked)
+  };
+  const res = await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cfg)
+  });
+  const d = await res.json();
+  if (d.ok) {
+    applyUiLanguage(lang);
+    closeModal("settingsModal");
+  }
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  checkLicense();
+  checkDriveAuth();
+  loadLocalDir("");
+  setInterval(pollTaskStatus, 600);
+});
+
+window.publicLinksQueue = [];
+
+function renderPublicLinks() {
+  const box = document.getElementById("publicLinkListBox");
+  const hiddenTa = document.getElementById("pastedDriveLinks");
+  const cnt = document.getElementById("publicLinkCountInfo");
+  if (hiddenTa) hiddenTa.value = window.publicLinksQueue.join("\n");
+  if (cnt) cnt.innerText = window.publicLinksQueue.length + " link";
+  if (!box) return;
+  if (!window.publicLinksQueue.length) {
+    box.innerHTML = (window.currentUiLang === 'en') ? '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:24px 12px;line-height:1.6;">No links in queue.<br>Paste 1 or multiple links above (<b>Ctrl + V</b>) or click <b>+ Add Link</b>.<br>Each link appears on its own row with a <b>✕</b> button.</div>' : '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:24px 12px;line-height:1.6;">Chưa có link nào trong danh sách.<br>Dán 1 hoặc nhiều link vào ô trên (<b>Ctrl + V</b>) hoặc bấm <b>+ Thêm Link</b>.<br>Mỗi link hiển thị 1 dòng riêng có nút <b>✕</b> để xóa lẻ.</div>';
+    return;
+  }
+  box.innerHTML = window.publicLinksQueue.map((u, idx) => `
+    <div class="rf-pub-item" title="${u}">
+      <span style="color:#f59e0b;font-weight:700;">#${idx + 1}</span>
+      <span class="rf-pub-url">${u}</span>
+      <button type="button" class="rf-pub-del" onclick="removePublicLink(${idx})" title="Xóa link này">✕</button>
+    </div>
+  `).join("");
+}
+
+function parseAndPushLinks(rawText) {
+  const tokens = String(rawText || "").split(/[\r\n\s,;]+/).map(x => x.trim()).filter(Boolean);
+  let added = 0;
+  for (const t of tokens) {
+    if ((t.includes("drive.google.com") || t.includes("docs.google.com") || /^[a-zA-Z0-9_-]{20,}$/.test(t)) && !window.publicLinksQueue.includes(t)) {
+      window.publicLinksQueue.push(t);
+      added++;
+    }
+  }
+  if (added > 0) renderPublicLinks();
+}
+
+function addPublicLinkFromInput() {
+  const inp = document.getElementById("publicLinkInput");
+  if (!inp || !inp.value.trim()) return;
+  parseAndPushLinks(inp.value);
+  inp.value = "";
+}
+
+function removePublicLink(idx) {
+  window.publicLinksQueue.splice(idx, 1);
+  renderPublicLinks();
+}
+
+function clearAllPublicLinks() {
+  window.publicLinksQueue = [];
+  renderPublicLinks();
+}
+
+function initPremiere3PaneSplitters() {
+  const p0 = document.getElementById("sidebarModesPanel");
+  const p1 = document.getElementById("paneLocalCol");
+  const p2 = document.getElementById("paneDriveCol");
+  const p3 = document.getElementById("panePublicCol");
+  const sp0 = document.getElementById("splitter0");
+  const sp1 = document.getElementById("splitter1");
+  const sp2 = document.getElementById("splitter2");
+  if (!p0 || !p1 || !p2 || !p3 || !sp0 || !sp1 || !sp2) return;
+
+  let pcts = [16.5, 27.5, 28.5, 27.5];
+  try {
+    const saved = JSON.parse(localStorage.getItem("rf_studio_4pane_pcts") || "null");
+    if (Array.isArray(saved) && saved.length === 4 && Math.abs(saved[0] + saved[1] + saved[2] + saved[3] - 100) < 2) {
+      pcts = saved;
+    }
+  } catch (e) {}
+
+  // Trừ đi tổng 24px của 3 thanh splitter (mỗi thanh 8px) để tổng 4 cột luôn vừa khít 100% không bao giờ tràn mép
+  function applyWidths() {
+    const cols = [p0, p1, p2, p3];
+    cols.forEach((el, i) => {
+      el.style.flex = `0 0 calc(${pcts[i].toFixed(2)}% - 6px)`;
+      el.style.maxWidth = `calc(${pcts[i].toFixed(2)}% - 6px)`;
+    });
+  }
+  applyWidths();
+
+  function attachDrag(splitterEl, idxL, idxR) {
+    let startX = 0, startL = 0, startR = 0, totalAreaW = 1200;
+    const onMove = (e) => {
+      const dxPct = ((e.clientX - startX) / totalAreaW) * 100;
+      const minPct = 10;
+      let nL = startL + dxPct;
+      let nR = startR - dxPct;
+      if (nL < minPct) { nR -= (minPct - nL); nL = minPct; }
+      if (nR < minPct) { nL -= (minPct - nR); nR = minPct; }
+      if (nL >= minPct && nR >= minPct) {
+        pcts[idxL] = nL;
+        pcts[idxR] = nR;
+        applyWidths();
+      }
+    };
+    const onUp = () => {
+      splitterEl.classList.remove("dragging");
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      try { localStorage.setItem("rf_studio_4pane_pcts", JSON.stringify(pcts)); } catch (e) {}
+    };
+    splitterEl.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      startX = e.clientX;
+      totalAreaW = p0.parentElement.getBoundingClientRect().width || 1200;
+      startL = pcts[idxL];
+      startR = pcts[idxR];
+      splitterEl.classList.add("dragging");
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+  }
+  attachDrag(sp0, 0, 1);
+  attachDrag(sp1, 1, 2);
+  attachDrag(sp2, 2, 3);
+}
+
+async function loadStudioSettingsUI() {
+  try {
+    const res = await fetch("/api/settings");
+    const d = await res.json();
+    if (d.ok && d.settings) {
+      if (document.getElementById("inlineRarSplitMb")) document.getElementById("inlineRarSplitMb").value = d.settings.rar_split_mb || 500;
+      if (document.getElementById("inlineNasLink")) document.getElementById("inlineNasLink").value = d.settings.nas_link || "";
+      if (document.getElementById("inlineNasPass")) document.getElementById("inlineNasPass").value = d.settings.nas_pass || "";
+      if (document.getElementById("inlineNasKeep")) document.getElementById("inlineNasKeep").checked = Boolean(d.settings.nas_keep_local);
+      if (document.getElementById("setAppLanguage")) document.getElementById("setAppLanguage").value = d.settings.language || "vi";
+      applyUiLanguage(d.settings.language || "vi");
+    }
+    refreshCacheInfo();
+  } catch (e) {}
+}
+
+window.addEventListener("DOMContentLoaded", function() {
+  initPremiere3PaneSplitters();
+  renderPublicLinks();
+  loadStudioSettingsUI();
+  const inp = document.getElementById("publicLinkInput");
+  if (inp) {
+    inp.addEventListener("paste", function() {
+      setTimeout(() => {
+        if (inp.value.trim()) {
+          parseAndPushLinks(inp.value);
+          inp.value = "";
+        }
+      }, 30);
+    });
+    inp.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") { e.preventDefault(); addPublicLinkFromInput(); }
+    });
+  }
+});
+
+</script>
+<!-- UPDATE MODAL -->
+  <div class="modal-backdrop" id="updateModal" onclick="if(event.target===this && !window._rfForceUpdate)closeModal('updateModal')">
+    <div class="modal-card" style="width:460px; text-align:center;">
+      <button class="modal-x" id="btnCloseUpdateModal" onclick="closeModal('updateModal')">✕</button>
+      <h3 style="margin:0 0 8px 0; color:#34d399;" id="lblUpdateTitle">🔄 CẬP NHẬT PHẦN MỀM</h3>
+      <div id="updateStatusDetail" style="font-size:13px; color:#d1d5db; margin-bottom:12px; line-height:1.6;">Đang kiểm tra phiên bản mới...</div>
+      <div id="updateNotesBox" style="display:none; text-align:left; background:var(--bg-app); border:1px solid var(--border); border-radius:6px; padding:10px; font-size:12px; color:#9ca3af; max-height:130px; overflow-y:auto; margin-bottom:12px; white-space:pre-wrap;"></div>
+      <div id="updateProgWrap" style="display:none; margin-bottom:12px;">
+        <div class="prog-track"><div class="prog-fill" id="updateProgBar"></div></div>
+        <div id="updateProgText" style="font-size:12px; color:#fbbf24; margin-top:5px;">0%</div>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:center;">
+        <button class="btn-top" onclick="checkAppUpdate(true)" id="btnRecheckUpdate">🔍 Kiểm tra lại</button>
+        <button class="btn-top ok" id="btnStartUpdateInstall" style="display:none; background:#10b981; color:#0b0d10; font-weight:800;" onclick="startAppUpdateInstall()">⬇️ Tải &amp; Cài đặt ngay</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  window._rfForceUpdate = false;
+
+  var _RF_COPY_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+  var _RF_CHECK_ICON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+  window.rfCopyHwid = function(elId, btn) {
+    var isEn = (window.currentUiLang === "en");
+    var el = document.getElementById(elId || "hwidFootText");
+    var val = el ? (el.innerText || el.textContent || "").trim() : "";
+    if (!val || val === "..." || val.indexOf("RF-") !== 0) {
+      if (window.rfShowToast) window.rfShowToast(isEn ? "HWID is loading..." : "Mã máy (HWID) đang tải...", true);
+      return;
+    }
+    function _markDone() {
+      if (btn) {
+        btn.classList.add("copied");
+        btn.innerHTML = _RF_CHECK_ICON_SVG;
+        clearTimeout(btn._cpTimer);
+        btn._cpTimer = setTimeout(function() {
+          btn.classList.remove("copied");
+          btn.innerHTML = _RF_COPY_ICON_SVG;
+        }, 1800);
+      }
+      if (window.rfShowToast) {
+        window.rfShowToast((isEn ? "✔ Copied HWID: " : "✔ Đã copy mã HWID: ") + val);
+      }
+    }
+    function _fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = val;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, val.length); } catch (e) {}
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      _markDone();
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(val).then(_markDone).catch(_fallbackCopy);
+    } else {
+      _fallbackCopy();
+    }
+  };
+
+  function _rfApplyForceUpdateLock(locked) {
+    window._rfForceUpdate = !!locked;
+    var modal = document.getElementById("updateModal");
+    var xBtn = document.getElementById("btnCloseUpdateModal");
+    if (modal) modal.classList.toggle("rf-force-update", !!locked);
+    if (xBtn) xBtn.style.display = locked ? "none" : "";
+  }
+
+  function _rfInstallCloseGuard() {
+    if (typeof window.closeModal === "function" && !window.closeModal._rfUpdateGuarded) {
+      var _origClose = window.closeModal;
+      var _wrapped = function(id) {
+        if (id === "updateModal" && window._rfForceUpdate) return;
+        return _origClose.apply(this, arguments);
+      };
+      _wrapped._rfUpdateGuarded = true;
+      window.closeModal = _wrapped;
+    }
+  }
+  _rfInstallCloseGuard();
+
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && window._rfForceUpdate) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  async function checkAppUpdate(manualOpen) {
+    _rfInstallCloseGuard();
+    const isEn = (window.currentUiLang === "en");
+    const topBtn = document.getElementById("btnAppUpdateTop");
+    const detail = document.getElementById("updateStatusDetail");
+    const notesBox = document.getElementById("updateNotesBox");
+    const instBtn = document.getElementById("btnStartUpdateInstall");
+    const rechkBtn = document.getElementById("btnRecheckUpdate");
+    const progWrap = document.getElementById("updateProgWrap");
+
+    if (detail) {
+      detail.innerHTML = isEn ? "Checking for updates..." : "Đang kiểm tra phiên bản mới...";
+    }
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 10000);
+      const r = await fetch("/api/update/check?t=" + Date.now(), { signal: ctrl.signal });
+      clearTimeout(tid);
+      const d = await r.json();
+
+      if (d.ok && d.has_update) {
+        _rfApplyForceUpdateLock(true);
+        if (topBtn) {
+          topBtn.className = "btn-top ok";
+          topBtn.innerHTML = isEn ? ("🔄 New V" + d.latest_version) : ("🔄 Có bản mới V" + d.latest_version);
+        }
+        if (detail) {
+          detail.innerHTML = isEn
+            ? 'New version available: <b style="color:#34d399;font-size:16px;">V' + d.latest_version + '</b><br><span style="color:#9ca3af;font-size:12px;">(Current version: V' + d.current_version + ')</span><div style="color:#fbbf24;font-size:12px;margin-top:6px;font-weight:600;">Please update to the latest version to continue using the app.</div>'
+            : 'Có bản cập nhật mới: <b style="color:#34d399;font-size:16px;">V' + d.latest_version + '</b><br><span style="color:#9ca3af;font-size:12px;">(Phiên bản hiện tại: V' + d.current_version + ')</span><div style="color:#fbbf24;font-size:12px;margin-top:6px;font-weight:600;">Vui lòng cập nhật ngay để tiếp tục sử dụng ứng dụng.</div>';
+        }
+        if (notesBox) {
+          if (d.release_notes) {
+            notesBox.style.display = "block";
+            notesBox.innerText = d.release_notes;
+          } else {
+            notesBox.style.display = "none";
+          }
+        }
+        if (progWrap) progWrap.style.display = "none";
+        if (instBtn) {
+          instBtn.style.display = "inline-flex";
+          instBtn.innerHTML = isEn ? "⬇️ Download &amp; Install Now" : "⬇️ Tải &amp; Cài đặt ngay";
+        }
+        if (rechkBtn) rechkBtn.style.display = "none";
+        if (typeof openModal === "function") openModal("updateModal");
+      } else if (d.ok) {
+        _rfApplyForceUpdateLock(false);
+        if (topBtn) {
+          topBtn.className = "btn-top";
+          topBtn.innerHTML = isEn ? "🔄 Update" : "🔄 Cập nhật";
+        }
+        if (detail) {
+          detail.innerHTML = isEn
+            ? '<b style="color:#60a5fa;font-size:14px;">You are up to date</b><br><span style="color:#9ca3af;font-size:12px;">(Current version: V' + d.current_version + ')</span>'
+            : '<b style="color:#60a5fa;font-size:14px;">Không có bản cập nhật mới</b><br><span style="color:#9ca3af;font-size:12px;">(Phiên bản hiện tại: V' + d.current_version + ')</span>';
+        }
+        if (notesBox) notesBox.style.display = "none";
+        if (instBtn) instBtn.style.display = "none";
+        if (progWrap) progWrap.style.display = "none";
+        if (rechkBtn) rechkBtn.style.display = "inline-flex";
+      } else {
+        _rfApplyForceUpdateLock(false);
+        if (rechkBtn) rechkBtn.style.display = "inline-flex";
+        if (detail && (manualOpen || document.getElementById("updateModal")?.style.display === "flex")) {
+          detail.innerHTML = isEn
+            ? '<span style="color:#f87171;">Could not check updates: ' + (d.error || "Network error") + '</span>'
+            : '<span style="color:#f87171;">Chưa kiểm tra được bản cập nhật: ' + (d.error || "Lỗi kết nối") + '</span>';
+        }
+      }
+    } catch (e) {
+      _rfApplyForceUpdateLock(false);
+      if (rechkBtn) rechkBtn.style.display = "inline-flex";
+      if (detail && manualOpen) {
+        detail.innerHTML = isEn
+          ? '<span style="color:#f87171;">Connection timed out while checking updates.</span>'
+          : '<span style="color:#f87171;">Quá thời gian kết nối khi kiểm tra cập nhật.</span>';
+      }
+    }
+  }
+
+  async function startAppUpdateInstall() {
+    const isEn = (window.currentUiLang === "en");
+    const instBtn = document.getElementById("btnStartUpdateInstall");
+    const rechkBtn = document.getElementById("btnRecheckUpdate");
+    const progWrap = document.getElementById("updateProgWrap");
+    const progBar = document.getElementById("updateProgBar");
+    const progTxt = document.getElementById("updateProgText");
+
+    function _restoreRetry(msg) {
+      if (progWrap) progWrap.style.display = "none";
+      if (instBtn) {
+        instBtn.style.display = "inline-flex";
+        instBtn.innerHTML = isEn ? "🔄 Retry Download" : "🔄 Thử tải lại";
+      }
+      if (rechkBtn) rechkBtn.style.display = "inline-flex";
+      alert(msg);
+    }
+
+    if (instBtn) instBtn.style.display = "none";
+    if (rechkBtn) rechkBtn.style.display = "none";
+    if (progBar) progBar.style.width = "0%";
+    if (progTxt) progTxt.innerText = isEn ? "Starting download..." : "Đang bắt đầu tải...";
+    if (progWrap) progWrap.style.display = "block";
+
+    try {
+      const r = await fetch("/api/update/install", { method: "POST" });
+      const d = await r.json();
+      if (!d.ok) return _restoreRetry(d.error || "Update failed");
+
+      const tmr = setInterval(async () => {
+        try {
+          const rs = await fetch("/api/update/status");
+          const st = await rs.json();
+          if (progBar) progBar.style.width = (st.progress || 0) + "%";
+          if (progTxt) progTxt.innerText = (isEn ? "Downloading update: " : "Đang tải bản cập nhật: ") + (st.progress || 0) + "%";
+          if (st.progress >= 100) {
+            clearInterval(tmr);
+            if (progTxt) progTxt.innerText = isEn ? "Installing update & restarting app..." : "Đang cài đặt bản mới & tự khởi động lại ứng dụng...";
+          } else if (st.error) {
+            clearInterval(tmr);
+            _restoreRetry(st.error);
+          }
+        } catch (e) {}
+      }, 500);
+    } catch (e) {
+      _restoreRetry(e.message || e);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    _rfInstallCloseGuard();
+    setTimeout(() => checkAppUpdate(false), 1200);
+  });
+  </script>
+<!-- RF_V316_BLOCK_START -->
+  <div class="modal-backdrop" id="errorReportModal" onclick="if(event.target===this)closeModal('errorReportModal')">
+    <div class="modal-card" style="width:680px; max-width:95vw;">
+      <button class="modal-x" onclick="closeModal('errorReportModal')">✕</button>
+      <h3 style="margin:0 0 6px 0; color:#f87171;" id="lblErrModalTitle">🐞 BÁO CÁO LOG LỖI KỸ THUẬT</h3>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;" id="lblErrModalSub">
+        Khi gặp sự cố, bấm <b>Copy toàn bộ Log lỗi</b> bên dưới và gửi qua Zalo hỗ trợ <b style="color:#60a5fa;">0908.959.222</b> để kỹ thuật xử lý nhanh.
+      </div>
+      <div id="errorReportListBox" style="max-height:380px; overflow-y:auto; margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button type="button" class="btn-top" style="color:#f87171;" onclick="clearAllErrorLogs()" id="btnClearErrLogs">🗑 Xóa lịch sử lỗi</button>
+        <button type="button" class="btn-top ok" onclick="copyAllErrorLogs()" id="btnCopyErrLogs">📋 Copy toàn bộ Log lỗi</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  window._localItemsCache = window._localItemsCache || [];
+  window._driveItemsCache = window._driveItemsCache || [];
+  window._lastErrorLogsData = null;
+
+  function rfEscapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function rfNormalizeText(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, "d")
+      .toLowerCase()
+      .trim();
+  }
+
+  function rfSortItems(items, sortKey, isDrive) {
+    const arr = Array.from(items || []);
+    const getIsFolder = (it) => isDrive
+      ? (it.mimeType === "application/vnd.google-apps.folder")
+      : Boolean(it.is_dir === true || it.is_folder === true || it.isdir === true);
+    const getCreated = (it) => isDrive
+      ? Date.parse(it.createdTime || it.modifiedTime || "") || 0
+      : Number(it.created_ts || it.mtime_ts || 0);
+    const getModified = (it) => isDrive
+      ? Date.parse(it.modifiedTime || it.createdTime || "") || 0
+      : Number(it.mtime_ts || it.created_ts || 0);
+    const getSize = (it) => isDrive
+      ? Number(it.size_num || it.size || 0)
+      : Number(it.size || 0);
+
+    arr.sort((a, b) => {
+      const fa = getIsFolder(a), fb = getIsFolder(b);
+      if (fa !== fb) return fa ? -1 : 1;
+      let cmp = 0;
+      if (sortKey === "name_desc") {
+        cmp = String(b.name || "").localeCompare(String(a.name || ""), "vi", { numeric: true, sensitivity: "base" });
+      } else if (sortKey === "created_desc") {
+        cmp = getCreated(b) - getCreated(a);
+      } else if (sortKey === "created_asc") {
+        cmp = getCreated(a) - getCreated(b);
+      } else if (sortKey === "modified_desc") {
+        cmp = getModified(b) - getModified(a);
+      } else if (sortKey === "size_desc") {
+        cmp = getSize(b) - getSize(a);
+      } else if (sortKey === "size_asc") {
+        cmp = getSize(a) - getSize(b);
+      } else {
+        cmp = String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" });
+      }
+      if (cmp !== 0) return cmp;
+      return String(a.name || "").localeCompare(String(b.name || ""), "vi", { numeric: true, sensitivity: "base" });
+    });
+    return arr;
+  }
+
+  function renderLocalItems(preserveChecked) {
+    const box = document.getElementById("localFileList");
+    if (!box) return;
+    const prevChecked = new Set();
+    if (preserveChecked) {
+      box.querySelectorAll("input[type='checkbox']:checked").forEach(cb => prevChecked.add(cb.value));
+    }
+    const selEl = document.getElementById("localSortSelect");
+    const sortKey = (selEl && selEl.value) ? selEl.value : (localStorage.getItem("rf_local_sort") || "name_asc");
+    const sorted = rfSortItems(window._localItemsCache, sortKey, false);
+    box.innerHTML = "";
+    const showCreated = sortKey.startsWith("created_");
+
+    sorted.forEach(it => {
+      const isFolder = Boolean(it.is_dir === true || it.is_folder === true || it.isdir === true);
+      const sizeTxt = isFolder ? "Folder" : (it.size_str || it.size || "");
+      const dateTxt = showCreated ? (it.created || it.modified || "") : (it.modified || it.mtime || "");
+      const metaFull = [sizeTxt, dateTxt].filter(Boolean).join(" &bull; ");
+
+      const row = document.createElement("div");
+      row.className = "file-row";
+      row.setAttribute("data-search", rfNormalizeText(it.name));
+
+      const left = document.createElement("div");
+      left.className = "file-left";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = it.path;
+      cb.checked = prevChecked.has(it.path);
+      cb.onclick = function(e) { e.stopPropagation(); };
+      cb.onchange = updateLocalSel;
+
+      const iconWrap = document.createElement("span");
+      iconWrap.style.display = "inline-flex";
+      iconWrap.innerHTML = isFolder ? SVG_FOLDER : SVG_FILE;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "file-name";
+      nameSpan.textContent = it.name;
+      if (isFolder) {
+        nameSpan.style.color = "#f3f4f6";
+        nameSpan.style.fontWeight = "500";
+      }
+
+      left.appendChild(cb);
+      left.appendChild(iconWrap);
+      left.appendChild(nameSpan);
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "file-meta";
+      metaSpan.innerHTML = metaFull;
+
+      row.appendChild(left);
+      row.appendChild(metaSpan);
+
+      row.onclick = function() {
+        cb.checked = !cb.checked;
+        updateLocalSel();
+      };
+      if (isFolder) {
+        row.ondblclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          loadLocalDir(it.path);
+        };
+      }
+      box.appendChild(row);
+    });
+    filterLocalRows();
+    updateLocalSel();
+  }
+
+  function filterLocalRows() {
+    const q = rfNormalizeText(document.getElementById("localSearchInput")?.value || "");
+    const rows = document.querySelectorAll("#localFileList .file-row");
+    let vis = 0;
+    rows.forEach(r => {
+      const ok = !q || (r.getAttribute("data-search") || "").includes(q);
+      r.style.display = ok ? "" : "none";
+      if (ok) vis++;
+    });
+    const isEn = (window.currentUiLang === "en");
+    const total = rows.length;
+    const info = document.getElementById("localCountInfo");
+    if (info) info.innerText = q ? `${vis} / ${total} ${isEn ? "items" : "mục"}` : `${total} ${isEn ? "items" : "mục"}`;
+  }
+
+  function onLocalSortChange(val) {
+    try { localStorage.setItem("rf_local_sort", val); } catch (e) {}
+    renderLocalItems(true);
+  }
+
+  function renderDriveItems(preserveChecked) {
+    const box = document.getElementById("driveFileList");
+    if (!box) return;
+    const prevChecked = new Set();
+    if (preserveChecked) {
+      box.querySelectorAll("input[type='checkbox']:checked").forEach(cb => prevChecked.add(cb.value));
+    }
+    const selEl = document.getElementById("driveSortSelect");
+    const sortKey = (selEl && selEl.value) ? selEl.value : (localStorage.getItem("rf_drive_sort") || "name_asc");
+    const sorted = rfSortItems(window._driveItemsCache, sortKey, true);
+    box.innerHTML = "";
+    const showCreated = sortKey.startsWith("created_");
+
+    sorted.forEach(it => {
+      const isFld = it.mimeType === "application/vnd.google-apps.folder";
+      const dateStr = showCreated ? (it.createdTime || it.modifiedTime || "").slice(0, 10) : (it.modifiedTime || "").slice(0, 10);
+
+      const row = document.createElement("div");
+      row.className = "file-row";
+      row.setAttribute("data-search", rfNormalizeText(it.name));
+
+      const left = document.createElement("div");
+      left.className = "file-left";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = it.id;
+      cb.checked = prevChecked.has(it.id);
+      cb.setAttribute("data-folder", isFld ? "1" : "0");
+      cb.setAttribute("data-name", it.name);
+      cb.onclick = function(e) { e.stopPropagation(); };
+      cb.onchange = updateDriveSel;
+
+      const iconWrap = document.createElement("span");
+      iconWrap.style.display = "inline-flex";
+      iconWrap.innerHTML = isFld ? SVG_FOLDER : SVG_FILE;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "file-name";
+      nameSpan.textContent = it.name;
+
+      left.appendChild(cb);
+      left.appendChild(iconWrap);
+      left.appendChild(nameSpan);
+
+      const metaSpan = document.createElement("span");
+      metaSpan.className = "file-meta";
+      metaSpan.innerHTML = (isFld ? "Folder" : (it.size_str || "")) + (dateStr ? (" &bull; " + dateStr) : "");
+
+      row.appendChild(left);
+      row.appendChild(metaSpan);
+
+      row.onclick = function() {
+        cb.checked = !cb.checked;
+        updateDriveSel();
+      };
+      if (isFld) {
+        row.ondblclick = function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          loadDriveDir(it.id, it.name, true);
+        };
+      }
+      box.appendChild(row);
+    });
+    filterDriveRows();
+    updateDriveSel();
+  }
+
+  function filterDriveRows() {
+    const q = rfNormalizeText(document.getElementById("driveSearchInput")?.value || "");
+    const rows = document.querySelectorAll("#driveFileList .file-row");
+    let vis = 0;
+    rows.forEach(r => {
+      const ok = !q || (r.getAttribute("data-search") || "").includes(q);
+      r.style.display = ok ? "" : "none";
+      if (ok) vis++;
+    });
+    const isEn = (window.currentUiLang === "en");
+    const total = rows.length;
+    const info = document.getElementById("driveCountInfo");
+    if (info) info.innerText = q ? `${vis} / ${total} ${isEn ? "items" : "mục"}` : `${total} ${isEn ? "items" : "mục"}`;
+  }
+
+  function onDriveSortChange(val) {
+    try { localStorage.setItem("rf_drive_sort", val); } catch (e) {}
+    renderDriveItems(true);
+  }
+
+  async function openErrorReportModal() {
+    openModal("errorReportModal");
+    const box = document.getElementById("errorReportListBox");
+    const isEn = (window.currentUiLang === "en");
+    if (box) box.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center;">Đang tải nhật ký lỗi...</div>';
+    try {
+      const r = await fetch("/api/logs/errors?t=" + Date.now());
+      const d = await r.json();
+      window._lastErrorLogsData = d;
+      if (!d.items || !d.items.length) {
+        box.innerHTML = isEn
+          ? '<div style="color:#34d399;padding:24px;text-align:center;">✔ No errors recorded in this session!</div>'
+          : '<div style="color:#34d399;padding:24px;text-align:center;">✔ Chưa ghi nhận lỗi nào trong phiên làm việc này!</div>';
+        return;
+      }
+      box.innerHTML = d.items.map((it, idx) => `
+        <div class="err-card">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">
+            <span>#${idx + 1} • ${rfEscapeHtml(it.time)} • Mode: <b>${rfEscapeHtml(it.mode || "-")}</b></span>
+            <span>V${rfEscapeHtml(it.version)}</span>
+          </div>
+          <div style="color:#fca5a5;font-weight:700;font-size:12.5px;">${rfEscapeHtml(it.friendly)}</div>
+          <pre>${rfEscapeHtml(it.raw)}${it.traceback ? "\n\n" + rfEscapeHtml(it.traceback) : ""}</pre>
+        </div>
+      `).join("");
+    } catch (e) {
+      if (box) box.innerHTML = '<div style="color:#f87171;padding:16px;">' + rfEscapeHtml(e.message || e) + '</div>';
+    }
+  }
+
+  function copyAllErrorLogs() {
+    const d = window._lastErrorLogsData;
+    if (!d || !d.items || !d.items.length) return alert("Không có log lỗi nào để copy!");
+    const lines = [
+      `=== ROOT FILM AUTO DRIVE STUDIO - BAO CAO LOI ===`,
+      `Version: V${d.version} | OS: ${d.os} | HWID: ${d.hwid}`,
+      ""
+    ];
+    d.items.forEach((it, idx) => {
+      lines.push(`--- LOI #${idx + 1} [${it.time}] (Mode: ${it.mode}) ---`);
+      lines.push(`Thong bao: ${it.friendly}`);
+      lines.push(`Ma ky thuat: ${it.raw}`);
+      if (it.traceback) lines.push(it.traceback);
+      lines.push("");
+    });
+    const text = lines.join("\n");
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    alert("Đã copy toàn bộ Log lỗi! Bạn có thể dán gửi qua Zalo hỗ trợ.");
+  }
+
+  async function clearAllErrorLogs() {
+    await fetch("/api/logs/errors/clear", { method: "POST" });
+    openErrorReportModal();
+  }
+
+  function syncV316Language(isEn) {
+    const ls = document.getElementById("localSearchInput");
+    if (ls) ls.placeholder = isEn ? "🔍 Search local file / folder..." : "🔍 Tìm tên file / thư mục...";
+    const ds = document.getElementById("driveSearchInput");
+    if (ds) ds.placeholder = isEn ? "🔍 Search on Drive..." : "🔍 Tìm tên trên Drive...";
+    const opts = isEn
+      ? ["Name A → Z", "Name Z → A", "Created (Newest)", "Created (Oldest)", "Modified (Newest)", "Size (Largest)", "Size (Smallest)"]
+      : ["Tên A → Z", "Tên Z → A", "Ngày tạo mới nhất", "Ngày tạo cũ nhất", "Ngày sửa mới nhất", "Dung lượng lớn nhất", "Dung lượng nhỏ nhất"];
+    ["localSortSelect", "driveSortSelect"].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) Array.from(sel.options).forEach((o, i) => { if (opts[i]) o.text = opts[i]; });
+    });
+    const et = document.getElementById("lblErrModalTitle");
+    if (et) et.innerText = isEn ? "🐞 TECHNICAL ERROR LOG REPORT" : "🐞 BÁO CÁO LOG LỖI KỸ THUẬT";
+    const bc = document.getElementById("btnCopyErrLogs");
+    if (bc) bc.innerText = isEn ? "📋 Copy Full Error Log" : "📋 Copy toàn bộ Log lỗi";
+    const bcl = document.getElementById("btnClearErrLogs");
+    if (bcl) bcl.innerText = isEn ? "🗑 Clear Log History" : "🗑 Xóa lịch sử lỗi";
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    try {
+      const ls = localStorage.getItem("rf_local_sort");
+      const ds = localStorage.getItem("rf_drive_sort");
+      if (ls && document.getElementById("localSortSelect")) document.getElementById("localSortSelect").value = ls;
+      if (ds && document.getElementById("driveSortSelect")) document.getElementById("driveSortSelect").value = ds;
+    } catch (e) {}
+  });
+  </script>
+<!-- RF_V316_BLOCK_END -->
+
+<!-- RF_V322_SCRIPT_START -->
+  <script>
+  async function loadSpeedMode() {
+    try {
+      const r = await fetch("/api/settings/speed");
+      const d = await r.json();
+      const sel = document.getElementById("speedProfileQuick");
+      if (sel && d.ok && d.profile && d.profile.mode) {
+        sel.value = d.profile.mode;
+      }
+    } catch (e) {}
+  }
+
+  async function setSpeedMode(modeVal) {
+    try {
+      await fetch("/api/settings/speed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ speed_mode: modeVal })
+      });
+    } catch (e) {}
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    loadSpeedMode();
+    // Chỉnh giao diện thanh thông số cho gọn gàng & trực quan hơn
+    const pctEl = document.getElementById("pctText");
+    if (pctEl && pctEl.parentElement && pctEl.parentElement.parentElement) {
+      const row = pctEl.parentElement.parentElement;
+      row.style.gap = "8px";
+      row.style.flexWrap = "wrap";
+      row.style.alignItems = "center";
+      Array.from(row.children).forEach(ch => {
+        if (ch.tagName === "SPAN" || ch.tagName === "DIV") {
+          if (ch.id !== "statusMsgText" && ch.id !== "elapsedChip" && !ch.querySelector("#statusMsgText")) {
+            ch.classList.add("rf-stat-chip");
+          }
+        }
+      });
+    }
+  });
+  </script>
+<!-- RF_V322_SCRIPT_END -->
+
+<!-- RF_REPORT_UI_START -->
+  <div id="rfReportPageView">
+    <div class="rf-rp-card">
+      <div class="rf-rp-top">
+        <div>
+          <div class="rf-rp-title-row">
+            <h2 class="rf-rp-jobname" id="rpJobName">Hoàn tất tác vụ</h2>
+            <button type="button" class="rf-rp-btn sm" onclick="copyReportJobName()">Copy định danh</button>
+          </div>
+          <div class="rf-rp-sub" id="rpSubtitle">ROOT FILM Auto Drive Studio · Hoàn tất lúc --</div>
+        </div>
+        <div class="rf-rp-stepper" id="rpStepper"></div>
+      </div>
+
+      <div class="rf-rp-banner" id="rpBannerBox">
+        <div class="rf-rp-check-box" id="rpBannerIcon">✓</div>
+        <div>
+          <div style="font-size:17px;font-weight:800;color:#ffffff;" id="rpBannerTitle">Job đã hoàn tất</div>
+          <div style="font-size:13px;color:#94a3b8;margin-top:3px;" id="rpBannerSub">0/0 tệp · 0 giây · 0 file lỗi</div>
+        </div>
+      </div>
+
+      <div class="rf-rp-kpis">
+        <div class="rf-rp-kpi">
+          <div class="rf-rp-kpi-lbl" id="rpKpi1Lbl">File đã xử lý</div>
+          <div class="rf-rp-kpi-val" id="rpKpi1Val">0</div>
+          <div class="rf-rp-kpi-sub" id="rpKpi1Sub">Tổng nguồn: 0 tệp · 0 lỗi</div>
+        </div>
+        <div class="rf-rp-kpi">
+          <div class="rf-rp-kpi-lbl">Dung lượng</div>
+          <div class="rf-rp-kpi-val" id="rpKpi2Val">0 B</div>
+          <div class="rf-rp-kpi-sub" id="rpKpi2Sub">Dung lượng gốc: 0 B</div>
+        </div>
+        <div class="rf-rp-kpi">
+          <div class="rf-rp-kpi-lbl">Tốc độ trung bình</div>
+          <div class="rf-rp-kpi-val" id="rpKpi3Val">0,0 MB/s</div>
+          <div class="rf-rp-kpi-sub" id="rpKpi3Sub">Đỉnh: 0,0 MB/s · Tắt máy: Không bật</div>
+        </div>
+        <div class="rf-rp-kpi">
+          <div class="rf-rp-kpi-lbl" id="rpKpi4Lbl">Google Drive</div>
+          <div class="rf-rp-kpi-val" style="color:#34d399;font-size:21px;" id="rpKpi4Val">✓ Khớp từng byte</div>
+          <div class="rf-rp-kpi-sub" id="rpKpi4Sub">Đối chiếu 0 tệp · đủ, đúng cỡ</div>
+        </div>
+      </div>
+
+      <div class="rf-rp-failbox" id="rpFailSection">
+        <div class="rf-rp-failhead">
+          <div style="font-size:13px;font-weight:800;color:#fca5a5;" id="rpFailTitle">⚠ DANH SÁCH FILE BỊ LỖI (0 TỆP)</div>
+          <button type="button" class="rf-rp-btn sm" onclick="copyFailedFileNames()">📋 Copy danh sách file lỗi</button>
+        </div>
+        <div class="rf-rp-faillist" id="rpFailList"></div>
+      </div>
+
+      <div class="rf-rp-sec-lbl" id="rpLinkSecLbl">LINK GOOGLE DRIVE & ĐÍCH BÀN GIAO</div>
+      <div class="rf-rp-linkbox">
+        <div class="rf-rp-linktxt">
+          <span id="rpLinkIcon">🔗</span>
+          <span id="rpLinkText">--</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap;">
+          <button type="button" class="rf-rp-btn sm share" id="rpBtnShareAndCopy" onclick="shareAndCopyReportLink()" style="display:none;">🔓 Bật chia sẻ &amp; Copy link gửi khách</button>
+          <button type="button" class="rf-rp-btn sm" id="rpBtnCopyLink" onclick="copyPrimaryReportLink()" style="display:none;">📋 Copy link</button>
+          <button type="button" class="rf-rp-btn sm" id="rpBtnOpenDest" onclick="openReportDestination()">Mở Drive</button>
+        </div>
+      </div>
+
+      <div class="rf-rp-infobox">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;background:#2563eb;color:#fff;font-size:11px;font-weight:800;flex-shrink:0;">i</span>
+        <span id="rpSourceInfo" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">--</span>
+      </div>
+
+      <div class="rf-rp-actions">
+        <button type="button" class="rf-rp-btn" onclick="openReportSourceFolder()">📂 Mở thư mục nguồn</button>
+        <button type="button" class="rf-rp-btn" onclick="copyReportSummary()">📋 Copy báo cáo</button>
+        <button type="button" class="rf-rp-btn" onclick="openReportDetailModal()">📄 Xem báo cáo</button>
+        <button type="button" class="rf-rp-btn retry" id="rpBtnRetryFailed" style="display:none;" onclick="retryFailedFilesNow()">🔄 Tải bù file lỗi</button>
+        <button type="button" class="rf-rp-btn orange" onclick="startNewJobFromReport()">Job mới</button>
+      </div>
+    </div>
+
+    <div class="rf-rp-footer">
+      <div style="flex:1 1 auto;min-width:0;">
+        <div style="font-size:13px;font-weight:700;color:#4ade80;" id="rpFooterText">🎉 Hoàn tất công việc!</div>
+        <div class="rf-rp-prog-track"><div class="rf-rp-prog-fill" id="rpFooterProg"></div></div>
+      </div>
+      <div style="font-size:12.5px;color:#cbd5e1;white-space:nowrap;border:1px solid #243045;background:#151c29;padding:7px 12px;border-radius:8px;" id="rpFooterShutdown">
+        ⏻ Tự động tắt máy: Không bật
+      </div>
+    </div>
+  </div>
+
+  <div id="rfPromptModalBackdrop">
+    <div class="rf-prompt-card">
+      <div class="rf-prompt-title" id="rfPromptTitle">Nhập thông tin</div>
+      <input type="text" id="rfPromptInput" class="rf-prompt-input" autocomplete="off" />
+      <div class="rf-prompt-btns">
+        <button type="button" class="rf-rp-btn sm" id="rfPromptCancelBtn">Hủy</button>
+        <button type="button" class="rf-rp-btn sm orange" id="rfPromptOkBtn">Tạo mới</button>
+      </div>
+    </div>
+  </div>
+  <div id="rfToastBanner"></div>
+
+  <div id="rfReportDetailModal" onclick="if(event.target===this) closeReportDetailModal();">
+    <div class="rf-detail-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:#161e2e;border-bottom:1px solid #243045;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:15px;font-weight:800;color:#fff;" id="rpDetailTitle">Chi tiết danh sách tệp</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label style="font-size:12px;color:#fca5a5;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" id="rpOnlyErrChk" onchange="filterReportDetailRows()"/> Chỉ hiện file lỗi
+          </label>
+          <input type="text" id="rpDetailSearch" placeholder="Tìm tên tệp..." oninput="filterReportDetailRows()" style="background:#0d121b;border:1px solid #2b374d;color:#e2e8f0;border-radius:6px;padding:6px 10px;font-size:12px;width:210px;outline:none;"/>
+          <button type="button" class="rf-rp-btn sm" onclick="exportReportHtmlFile()">💾 Lưu .HTML</button>
+          <button type="button" class="rf-rp-btn sm" onclick="closeReportDetailModal()">✕ Đóng</button>
+        </div>
+      </div>
+      <div style="max-height:440px;overflow-y:auto;">
+        <table class="rf-detail-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">#</th>
+              <th>Tên tệp</th>
+              <th style="width:95px;">Dung lượng</th>
+              <th style="width:95px;">Trạng thái</th>
+              <th>Ghi chú / Liên kết</th>
+            </tr>
+          </thead>
+          <tbody id="rpDetailTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    // 1. Gắn thanh kéo mở rộng chiều cao khung thông tin phía dưới
+    function initTelemetryResizer() {
+      var tele = document.querySelector(".telemetry");
+      if (!tele || !tele.parentElement || document.getElementById("rfTeleResizer")) return;
+      var parent = tele.parentElement;
+      var pStyle = window.getComputedStyle(parent);
+      var isHorizWrapper = (
+        pStyle.display === "grid" ||
+        (pStyle.display === "flex" && (pStyle.flexDirection || "").indexOf("column") === -1)
+      ) && parent.parentElement && parent.tagName !== "BODY";
+
+      var targetBox = isHorizWrapper ? parent : tele;
+      if (isHorizWrapper) {
+        parent.classList.add("rf-bottom-row-expanded");
+      } else {
+        tele.classList.add("rf-tele-expanded");
+      }
+
+      var bSplit = tele.querySelector(".bottom-split");
+      if (bSplit) {
+        bSplit.style.setProperty("flex", "1 1 0%", "important");
+        bSplit.style.setProperty("max-height", "none", "important");
+        bSplit.style.setProperty("min-height", "0", "important");
+        bSplit.style.setProperty("grid-template-rows", "minmax(0, 1fr)", "important");
+        var pCur = bSplit.parentElement;
+        while (pCur && pCur !== tele) {
+          pCur.style.setProperty("display", "flex", "important");
+          pCur.style.setProperty("flex-direction", "column", "important");
+          pCur.style.setProperty("flex", "1 1 0%", "important");
+          pCur.style.setProperty("min-height", "0", "important");
+          pCur.style.setProperty("max-height", "none", "important");
+          pCur = pCur.parentElement;
+        }
+        Array.prototype.slice.call(bSplit.children).forEach(function(ch) {
+          ch.style.setProperty("height", "100%", "important");
+          ch.style.setProperty("max-height", "none", "important");
+          ch.style.setProperty("min-height", "0", "important");
+        });
+      }
+      var savedH = parseInt(localStorage.getItem("rf_telemetry_h_v2") || "285", 10);
+      if (!(savedH >= 210 && savedH <= 760)) savedH = 285;
+      targetBox.style.setProperty("height", savedH + "px", "important");
+
+      var bar = document.createElement("div");
+      bar.id = "rfTeleResizer";
+      bar.title = "Kéo lên / xuống để mở rộng khung tiến độ và log";
+      targetBox.parentElement.insertBefore(bar, targetBox);
+
+      var dragging = false, startY = 0, startH = savedH;
+      bar.addEventListener("mousedown", function(e) {
+        dragging = true;
+        startY = e.clientY;
+        startH = targetBox.getBoundingClientRect().height;
+        bar.classList.add("dragging");
+        document.body.style.cursor = "row-resize";
+        e.preventDefault();
+      });
+      window.addEventListener("mousemove", function(e) {
+        if (!dragging) return;
+        var dy = startY - e.clientY;
+        var maxH = Math.max(320, Math.floor(window.innerHeight * 0.68));
+        var nextH = Math.max(210, Math.min(maxH, Math.round(startH + dy)));
+        targetBox.style.setProperty("height", nextH + "px", "important");
+      });
+      window.addEventListener("mouseup", function() {
+        if (!dragging) return;
+        dragging = false;
+        bar.classList.remove("dragging");
+        document.body.style.cursor = "";
+        localStorage.setItem("rf_telemetry_h_v2", String(Math.round(targetBox.getBoundingClientRect().height)));
+      });
+    }
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initTelemetryResizer);
+    } else {
+      initTelemetryResizer();
+    }
+
+    // 2. Trang Báo Cáo Toàn Màn Hình + Tải bù file lỗi
+    window._currentJobReport = null;
+    var _rptBootDone = false;
+    var _rptLastSeenId = "";
+    var _hiddenWorkspaceNodes = [];
+
+    function _esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function _copyTxt(txt) {
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function(){});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    }
+
+    function _findTopHeaderBar() {
+      var cands = Array.prototype.slice.call(document.querySelectorAll("header, nav, div"));
+      var best = null;
+      for (var i = 0; i < cands.length; i++) {
+        var el = cands[i];
+        if (!el || el.id === "rfReportPageView" || el.closest("#rfReportPageView") || el.closest("#rfReportDetailModal")) continue;
+        var t = el.innerText || "";
+        if (t.indexOf("ROOT FILM") !== -1 && t.indexOf("Cài đặt") !== -1) {
+          var rect = el.getBoundingClientRect();
+          if (rect.height >= 28 && rect.height <= 115 && rect.top <= 40) best = el;
+        }
+      }
+      return best;
+    }
+
+    function _enterFullPageReportView() {
+      var view = document.getElementById("rfReportPageView");
+      if (!view) return;
+      if (_hiddenWorkspaceNodes.length > 0) {
+        view.style.display = "flex";
+        return;
+      }
+      var headerEl = _findTopHeaderBar();
+      if (headerEl && headerEl.parentElement) {
+        var parent = headerEl.parentElement;
+        if (view.parentElement !== parent) parent.insertBefore(view, headerEl.nextSibling);
+        var kids = Array.prototype.slice.call(parent.children);
+        _hiddenWorkspaceNodes = [];
+        for (var i = 0; i < kids.length; i++) {
+          var k = kids[i];
+          if (k === headerEl || k === view || k.id === "rfReportDetailModal") continue;
+          var tag = (k.tagName || "").toUpperCase();
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "LINK") continue;
+          _hiddenWorkspaceNodes.push({ el: k, prevDisplay: k.style.display });
+          k.style.display = "none";
+        }
+        view.style.position = "relative";
+        view.style.inset = "";
+        view.style.zIndex = "";
+        view.style.display = "flex";
+      } else {
+        view.style.position = "fixed";
+        view.style.inset = "56px 0 0 0";
+        view.style.zIndex = "9990";
+        view.style.overflowY = "auto";
+        view.style.display = "flex";
+      }
+    }
+
+    window.startNewJobFromReport = function() {
+      var view = document.getElementById("rfReportPageView");
+      if (view) view.style.display = "none";
+      for (var i = 0; i < _hiddenWorkspaceNodes.length; i++) {
+        var rec = _hiddenWorkspaceNodes[i];
+        if (rec && rec.el) rec.el.style.display = rec.prevDisplay;
+      }
+      _hiddenWorkspaceNodes = [];
+      closeReportDetailModal();
+    };
+
+    function _renderDetailRows(items) {
+      var tb = document.getElementById("rpDetailTbody");
+      if (!tb) return;
+      if (!items || !items.length) {
+        tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Không có dữ liệu tệp phù hợp.</td></tr>';
+        return;
+      }
+      tb.innerHTML = items.map(function(it, idx) {
+        var isErr = Boolean(it.is_error);
+        var stCol = isErr ? "#f87171" : "#34d399";
+        var noteHtml = isErr
+          ? '<span style="color:#fca5a5;">' + _esc(it.error || "Lỗi không xác định") + '</span>'
+          : (it.link ? '<a href="' + _esc(it.link) + '" target="_blank" style="color:#60a5fa;text-decoration:none;font-weight:700;">Mở link ↗</a>' : '<span style="color:#475569;">--</span>');
+        return '<tr style="' + (isErr ? 'background:rgba(239,68,68,0.08);' : '') + '">' +
+          '<td style="color:#64748b;">' + (idx + 1) + '</td>' +
+          '<td style="color:' + (isErr ? '#fecaca' : '#f1f5f9') + ';max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + _esc(it.name) + '">' + _esc(it.name) + '</td>' +
+          '<td style="color:#94a3b8;">' + _esc(it.size || "--") + '</td>' +
+          '<td style="color:' + stCol + ';font-weight:700;">' + _esc(it.status || "✔ Xong") + '</td>' +
+          '<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + _esc(it.error || it.link || "") + '">' + noteHtml + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    window.filterReportDetailRows = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var q = String((document.getElementById("rpDetailSearch") || {}).value || "").trim().toLowerCase();
+      var onlyErr = Boolean((document.getElementById("rpOnlyErrChk") || {}).checked);
+      var list = (r.items || []).filter(function(x) {
+        if (onlyErr && !x.is_error) return false;
+        if (q && String(x.name || "").toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      _renderDetailRows(list);
+    };
+
+    window.openReportDetailModal = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var titleEl = document.getElementById("rpDetailTitle");
+      if (titleEl) titleEl.innerText = "Danh sách tệp đã xử lý (" + (r.total_items_in_list || r.total_items || 0) + " tệp · " + (r.error_count || 0) + " lỗi)";
+      var si = document.getElementById("rpDetailSearch"); if (si) si.value = "";
+      var ce = document.getElementById("rpOnlyErrChk"); if (ce) ce.checked = false;
+      _renderDetailRows(r.items || []);
+      var md = document.getElementById("rfReportDetailModal");
+      if (md) md.style.display = "flex";
+    };
+
+    window.closeReportDetailModal = function() {
+      var md = document.getElementById("rfReportDetailModal");
+      if (md) md.style.display = "none";
+    };
+
+    window.showFullPageJobReport = function(r) {
+      if (!r) return;
+      window._currentJobReport = r;
+      var errCnt = Number(r.error_count || 0);
+      var fails = Array.isArray(r.failed_files) ? r.failed_files : [];
+
+      document.getElementById("rpJobName").innerText = r.job_name || r.mode_label_vi || "Hoàn tất tác vụ";
+      document.getElementById("rpSubtitle").innerText =
+        "ROOT FILM Auto Drive Studio · " + (r.mode_label_vi || "") + " (" + (r.total_items || 0) + " tệp) · Hoàn tất lúc " + (r.finished_at || "--");
+
+      var steps = Array.isArray(r.steps) && r.steps.length ? r.steps : ["Kết nối Drive", "Quét nguồn", "Đẩy dữ liệu", "Đối chiếu byte", "Hoàn tất"];
+      document.getElementById("rpStepper").innerHTML = steps.map(function(st, idx) {
+        var line = idx < steps.length - 1 ? '<span class="rf-step-line"></span>' : '';
+        return '<span class="rf-step-item"><span class="rf-step-dot">✓</span><span>' + _esc(st) + '</span></span>' + line;
+      }).join("");
+
+      var bannerBox = document.getElementById("rpBannerBox");
+      var bannerIcon = document.getElementById("rpBannerIcon");
+      if (errCnt > 0) {
+        bannerBox.classList.add("has-err");
+        bannerIcon.classList.add("warn");
+        bannerIcon.innerText = "!";
+        document.getElementById("rpBannerTitle").innerText = "Job hoàn tất — có " + errCnt + " tệp bị lỗi";
+        document.getElementById("rpBannerSub").innerText =
+          (r.done_items || 0) + "/" + (r.total_items || 0) + " tệp thành công · " + (r.elapsed_str || "1 giây") + " · " + errCnt + " file lỗi (bấm Tải bù bên dưới)";
+      } else {
+        bannerBox.classList.remove("has-err");
+        bannerIcon.classList.remove("warn");
+        bannerIcon.innerText = "✓";
+        document.getElementById("rpBannerTitle").innerText = "Job đã hoàn tất";
+        document.getElementById("rpBannerSub").innerText =
+          (r.done_items || 0) + "/" + (r.total_items || 0) + " tệp · " + (r.elapsed_str || "1 giây") + " · 0 file lỗi";
+      }
+
+      document.getElementById("rpKpi1Lbl").innerText = r.kpi1_label || "File đã xử lý";
+      document.getElementById("rpKpi1Val").innerText = (r.done_items || 0).toLocaleString("vi-VN") + (errCnt > 0 ? (" / " + (r.total_items || 0).toLocaleString("vi-VN")) : "");
+      document.getElementById("rpKpi1Sub").innerText = "Tổng nguồn: " + (r.total_items || 0) + " tệp · " + errCnt + " lỗi";
+
+      document.getElementById("rpKpi2Val").innerText = r.total_size_str || "0 B";
+      document.getElementById("rpKpi2Sub").innerText = "Dung lượng gốc: " + (r.total_size_str || "0 B");
+
+      document.getElementById("rpKpi3Val").innerText = r.avg_speed_str || "0,0 MB/s";
+      document.getElementById("rpKpi3Sub").innerText =
+        "Đỉnh: " + (r.peak_speed_str || r.avg_speed_str || "0,0 MB/s") + " · Tắt máy: " + (r.auto_shutdown ? "Đang bật" : "Không bật");
+
+      document.getElementById("rpKpi4Lbl").innerText = r.platform_title || "Google Drive";
+      var k4 = document.getElementById("rpKpi4Val");
+      if (errCnt === 0) {
+        k4.style.color = "#34d399";
+        k4.innerText = "✓ Khớp từng byte";
+        document.getElementById("rpKpi4Sub").innerText = "Đối chiếu " + (r.done_items || 0) + " tệp · đủ, đúng cỡ";
+      } else {
+        k4.style.color = "#f87171";
+        k4.innerText = "⚠ Thiếu " + errCnt + " tệp";
+        document.getElementById("rpKpi4Sub").innerText = "Bấm nút Tải bù để chạy lại đúng tệp lỗi";
+      }
+
+      // Danh sách đích danh từng file bị lỗi ngay trên trang báo cáo
+      var failSec = document.getElementById("rpFailSection");
+      var failList = document.getElementById("rpFailList");
+      var btnRetry = document.getElementById("rpBtnRetryFailed");
+      var btnRetryTop = document.getElementById("btnRetryFailedTop");
+      if (fails.length > 0) {
+        failSec.style.display = "block";
+        document.getElementById("rpFailTitle").innerText = "⚠ DANH SÁCH FILE BỊ LỖI (" + fails.length + " TỆP)";
+        failList.innerHTML = fails.map(function(f, idx) {
+          return '<div class="rf-rp-failrow">' +
+            '<span style="color:#94a3b8;">#' + (idx + 1) + '</span>' +
+            '<span style="color:#fecaca;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + _esc(f.name) + '">' + _esc(f.name) + '</span>' +
+            '<span style="color:#94a3b8;">' + _esc(f.size || "--") + '</span>' +
+            '<span style="color:#fca5a5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + _esc(f.error) + '">' + _esc(f.error) + '</span>' +
+          '</div>';
+        }).join("");
+        if (r.can_retry) {
+          btnRetry.style.display = "inline-flex";
+          btnRetry.innerText = "🔄 Tải bù " + fails.length + " file lỗi";
+          if (btnRetryTop) {
+            btnRetryTop.style.display = "inline-flex";
+            btnRetryTop.innerText = "🔄 Tải bù " + fails.length + " lỗi";
+          }
+        } else {
+          btnRetry.style.display = "none";
+          if (btnRetryTop) btnRetryTop.style.display = "none";
+        }
+      } else {
+        failSec.style.display = "none";
+        btnRetry.style.display = "none";
+        if (btnRetryTop) btnRetryTop.style.display = "none";
+      }
+
+      var isUpMode = (typeof r.is_upload_or_d2d === "boolean") ? r.is_upload_or_d2d : (["up_raw","up_rar","up_rar_split","drive_to_drive"].indexOf(r.mode) !== -1);
+      document.getElementById("rpLinkSecLbl").innerText = r.link_section_title || (isUpMode ? "LINK GOOGLE DRIVE & ĐÍCH BÀN GIAO" : "THƯ MỤC LƯU TRỮ TRÊN MÁY");
+      var lkIcon = document.getElementById("rpLinkIcon");
+      if (lkIcon) lkIcon.innerText = isUpMode ? "🔗" : "📁";
+      var shownTarget = isUpMode ? (r.primary_link || r.dest_url || r.dest_label || "--") : (r.dest_label || "--");
+      document.getElementById("rpLinkText").innerText = shownTarget + "  ·  " + (r.job_name || "") + " (" + (r.done_items || 0) + " files)";
+      var btnCopyLk = document.getElementById("rpBtnCopyLink");
+      var btnShareLk = document.getElementById("rpBtnShareAndCopy");
+      if (btnCopyLk) btnCopyLk.style.display = isUpMode ? "inline-flex" : "none";
+      if (btnShareLk) {
+        btnShareLk.disabled = false;
+        btnShareLk.classList.remove("done");
+        btnShareLk.innerText = "🔓 Bật chia sẻ & Copy link gửi khách";
+        btnShareLk.style.display = isUpMode ? "inline-flex" : "none";
+      }
+      document.getElementById("rpBtnOpenDest").innerText = r.dest_btn_label || (isUpMode ? "Mở Drive" : "Mở thư mục");
+      document.getElementById("rpSourceInfo").innerText = r.source_summary || "--";
+
+      var fTxt = document.getElementById("rpFooterText");
+      var fProg = document.getElementById("rpFooterProg");
+      if (errCnt > 0) {
+        fTxt.style.color = "#fbbf24";
+        fTxt.innerText = "⚠ Hoàn tất " + (r.done_items || 0) + "/" + (r.total_items || 0) + " tệp — còn " + errCnt + " tệp lỗi sẵn sàng tải bù!";
+        fProg.classList.add("warn");
+      } else {
+        fTxt.style.color = "#4ade80";
+        fTxt.innerText = "🎉 Hoàn tất " + (r.action_verb || "xử lý") + " đủ " + (r.done_items || 0) + "/" + (r.total_items || 0) + " tệp (" + (r.total_size_str || "0 B") + ") dưới tên [" + (r.job_name || "Job") + "]!";
+        fProg.classList.remove("warn");
+      }
+      document.getElementById("rpFooterShutdown").innerText =
+        "⏻ Tự động tắt máy khi hoàn tất: " + (r.auto_shutdown ? "Đang bật (30s)" : "Không bật");
+
+      var btnTop = document.getElementById("btnOpenLastReport");
+      if (btnTop) btnTop.style.display = "inline-flex";
+
+      _enterFullPageReportView();
+    };
+
+    window.retryFailedFilesNow = async function() {
+      var btn = document.getElementById("rpBtnRetryFailed");
+      if (btn) { btn.disabled = true; btn.innerText = "⏳ Đang khởi chạy tải bù..."; }
+      try {
+        var r = await fetch("/api/task/retry-failed", { method: "POST" });
+        var d = await r.json();
+        if (!d || !d.ok) {
+          if (btn) { btn.disabled = false; btn.innerText = "🔄 Tải bù file lỗi"; }
+          return alert((d && d.error) || "Không thể khởi chạy tải bù!");
+        }
+        window.startNewJobFromReport();
+        var btnPause = document.getElementById("btnPauseStudio");
+        var btnStop = document.getElementById("btnStopStudio");
+        if (btnPause) btnPause.style.display = "inline-flex";
+        if (btnStop) btnStop.style.display = "inline-flex";
+      } catch (e) {
+        if (btn) { btn.disabled = false; btn.innerText = "🔄 Tải bù file lỗi"; }
+        alert("Lỗi kết nối khi gọi tải bù: " + e);
+      }
+    };
+
+    window.copyFailedFileNames = function() {
+      var r = window._currentJobReport;
+      if (!r || !Array.isArray(r.failed_files) || !r.failed_files.length) return;
+      var txt = r.failed_files.map(function(f, i) {
+        return (i + 1) + ". " + f.name + (f.size ? " (" + f.size + ")" : "") + " — " + f.error;
+      }).join("\n");
+      _copyTxt(txt);
+      alert("Đã copy danh sách " + r.failed_files.length + " tệp lỗi!");
+    };
+
+    window.openLastJobReport = async function() {
+      try {
+        var r = await fetch("/api/task/report?_t=" + Date.now(), { cache: "no-store" });
+        var d = await r.json();
+        if (d && d.ok && d.report) {
+          _rptLastSeenId = String(d.report.report_id || "");
+          window.showFullPageJobReport(d.report);
+        }
+      } catch (e) {}
+    };
+
+    window.copyReportJobName = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      _copyTxt(r.job_name || "");
+      alert("Đã copy định danh: " + (r.job_name || ""));
+    };
+
+    var _rfToastTimer = null;
+    window.rfShowToast = function(msg, isErr) {
+      var el = document.getElementById("rfToastBanner");
+      if (!el) return;
+      el.innerText = String(msg || "");
+      el.style.borderColor = isErr ? "#f87171" : "#34d399";
+      el.style.color = isErr ? "#fecaca" : "#ecfdf5";
+      el.classList.add("show");
+      if (_rfToastTimer) clearTimeout(_rfToastTimer);
+      _rfToastTimer = setTimeout(function() { el.classList.remove("show"); }, 3200);
+    };
+
+    window.rfPromptModal = function(title, placeholder, defaultVal) {
+      return new Promise(function(resolve) {
+        var bd = document.getElementById("rfPromptModalBackdrop");
+        var ti = document.getElementById("rfPromptTitle");
+        var inp = document.getElementById("rfPromptInput");
+        var okB = document.getElementById("rfPromptOkBtn");
+        var caB = document.getElementById("rfPromptCancelBtn");
+        if (!bd || !inp || !okB || !caB) return resolve("");
+        ti.innerText = title || "Nhập tên thư mục mới";
+        inp.placeholder = placeholder || "";
+        inp.value = defaultVal || "";
+        bd.style.display = "flex";
+
+        var settled = false;
+        function finish(val) {
+          if (settled) return;
+          settled = true;
+          bd.style.display = "none";
+          okB.onclick = null;
+          caB.onclick = null;
+          bd.onclick = null;
+          inp.onkeydown = null;
+          resolve(val);
+        }
+        okB.onclick = function() { finish(inp.value.trim()); };
+        caB.onclick = function() { finish(""); };
+        bd.onclick = function(e) { if (e.target === bd) finish(""); };
+        inp.onkeydown = function(e) {
+          if (e.key === "Enter") { e.preventDefault(); finish(inp.value.trim()); }
+          else if (e.key === "Escape") { e.preventDefault(); finish(""); }
+        };
+        setTimeout(function() { inp.focus(); inp.select(); }, 30);
+      });
+    };
+
+    window.copyPrimaryReportLink = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var txt = String(r.primary_link || r.dest_url || r.dest_label || "").trim();
+      if (!txt) return;
+      _copyTxt(txt);
+      window.rfShowToast("✔ Đã copy link: " + txt);
+    };
+
+    window.shareAndCopyReportLink = async function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var fid = String(r.share_target_id || "").trim();
+      if (!fid || fid === "root") {
+        window.rfShowToast("⚠ Không thể bật chia sẻ công khai thư mục gốc My Drive. Hãy tạo/chọn 1 thư mục con!", true);
+        return;
+      }
+      var btn = document.getElementById("rpBtnShareAndCopy");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "⏳ Đang mở quyền chia sẻ...";
+      }
+      try {
+        var res = await fetch("/api/drive/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_id: fid })
+        });
+        var d = await res.json();
+        if (!d || !d.ok || !d.link) {
+          if (btn) { btn.disabled = false; btn.innerText = "🔓 Bật chia sẻ & Copy link gửi khách"; }
+          window.rfShowToast("✖ Lỗi bật chia sẻ: " + ((d && d.error) || "Không rõ nguyên nhân"), true);
+          return;
+        }
+        r.primary_link = d.link;
+        r.dest_url = d.link;
+        var lt = document.getElementById("rpLinkText");
+        if (lt) lt.innerText = d.link + "  ·  " + (r.job_name || "") + " (" + (r.done_items || 0) + " files)";
+        _copyTxt(d.link);
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.add("done");
+          btn.innerText = "✔ Đã mở quyền & Copy link";
+        }
+        window.rfShowToast("✔ Đã bật chia sẻ công khai & copy link gửi khách!");
+      } catch (err) {
+        if (btn) { btn.disabled = false; btn.innerText = "🔓 Bật chia sẻ & Copy link gửi khách"; }
+        window.rfShowToast("✖ Lỗi kết nối khi bật chia sẻ: " + (err.message || err), true);
+      }
+    };
+
+    window.copyReportSummary = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var lines = [
+        "✅ BÁO CÁO HOÀN TẤT — ROOT FILM AUTO DRIVE STUDIO V3.2.7",
+        "• Công việc: " + r.mode_label_vi + " (" + r.job_name + ")",
+        "• Kết quả: " + r.done_items + "/" + r.total_items + " tệp thành công · " + r.total_size_str + " · " + (r.error_count || 0) + " lỗi",
+        "• Thời gian: " + r.elapsed_str + " (TB: " + r.avg_speed_str + " | Đỉnh: " + r.peak_speed_str + ")",
+        "• Hoàn tất lúc: " + r.finished_at,
+        "• Đích / Link: " + (r.primary_link || r.dest_label || "--")
+      ];
+      if (Array.isArray(r.failed_files) && r.failed_files.length > 0) {
+        lines.push("• Danh sách tệp lỗi:");
+        r.failed_files.forEach(function(f, idx) {
+          lines.push("  " + (idx + 1) + ". " + f.name + " — " + f.error);
+        });
+      }
+      _copyTxt(lines.join("\n"));
+      alert("Đã copy tóm tắt báo cáo!");
+    };
+
+    window.openReportDestination = async function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var target = r.dest_url || r.dest_label || "";
+      if (!target) return;
+      if (target.indexOf("http://") === 0 || target.indexOf("https://") === 0) {
+        window.open(target, "_blank");
+        return;
+      }
+      try {
+        await fetch("/api/open-local-path", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: target }) });
+      } catch (e) {}
+    };
+
+    window.openReportSourceFolder = async function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var target = r.source_dir || r.dest_label || "";
+      if (!target) return;
+      try {
+        await fetch("/api/open-local-path", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: target }) });
+      } catch (e) {}
+    };
+
+    window.exportReportHtmlFile = function() {
+      var r = window._currentJobReport;
+      if (!r) return;
+      var rows = (r.items || []).map(function(it, idx) {
+        return "<tr><td>" + (idx + 1) + "</td><td>" + _esc(it.name) + "</td><td>" + _esc(it.size || "") + "</td><td>" + _esc(it.status || "") + "</td><td>" + _esc(it.error || it.link || "") + "</td></tr>";
+      }).join("");
+      var docHtml = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Báo cáo ' + _esc(r.job_name) + '</title>' +
+        '<style>body{font-family:Segoe UI,Arial,sans-serif;background:#0b0f17;color:#e2e8f0;padding:24px}.box{max-width:980px;margin:auto;background:#121722;border:1px solid #222b3d;border-radius:12px;padding:22px}h1{color:#f59e0b;margin-top:0}table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}th,td{border:1px solid #263042;padding:8px;text-align:left}th{background:#1b2333}</style></head>' +
+        '<body><div class="box"><h1>ROOT FILM - Auto Drive Studio V3.2.7</h1>' +
+        '<p><b>Job:</b> ' + _esc(r.job_name) + ' | <b>Chế độ:</b> ' + _esc(r.mode_label_vi) + '</p>' +
+        '<p><b>Kết quả:</b> ' + r.done_items + '/' + r.total_items + ' tệp (' + _esc(r.total_size_str) + ') | <b>Lỗi:</b> ' + (r.error_count || 0) + ' | <b>Thời gian:</b> ' + _esc(r.elapsed_str) + '</p>' +
+        '<table><thead><tr><th>#</th><th>Tên tệp</th><th>Dung lượng</th><th>Trạng thái</th><th>Lỗi / Liên kết</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+        '</div></body></html>';
+      var blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Bao_Cao_Auto_Drive_" + r.report_id + ".html";
+      a.click();
+    };
+
+    async function pollJobReportTick(isBoot) {
+      try {
+        var q = isBoot ? "" : ("since=" + encodeURIComponent(_rptLastSeenId) + "&");
+        var r = await fetch("/api/task/report?" + q + "_t=" + Date.now(), { cache: "no-store" });
+        if (!r.ok) return;
+        var d = await r.json();
+        if (!d || !d.ok) return;
+        if (d.has_report) {
+          var btnTop = document.getElementById("btnOpenLastReport");
+          if (btnTop) btnTop.style.display = "inline-flex";
+        }
+        if (isBoot) {
+          _rptBootDone = true;
+          _rptLastSeenId = String(d.report_id || "");
+          return;
+        }
+        if (_rptBootDone && d.changed && d.report && d.report.report_id && d.report.report_id !== _rptLastSeenId) {
+          _rptLastSeenId = String(d.report.report_id);
+          window.showFullPageJobReport(d.report);
+        }
+      } catch (e) {}
+    }
+
+    pollJobReportTick(true);
+    setInterval(function(){ pollJobReportTick(false); }, 700);
+  })();
+  </script>
+<!-- RF_REPORT_UI_END -->
+</body>
+</html>
